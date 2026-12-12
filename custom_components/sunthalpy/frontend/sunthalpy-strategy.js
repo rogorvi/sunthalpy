@@ -62,8 +62,6 @@ const markdown = (content, extra = {}) => ({
 const tile = (entity, name, extra = {}) =>
   entity && { type: "tile", entity, name, ...extra };
 
-const trend = { features: [{ type: "trend-graph", hours_to_show: 24 }] };
-
 const stepper = {
   features: [{ type: "numeric-input", style: "buttons" }],
   grid_options: { columns: 12 },
@@ -122,14 +120,14 @@ const bars = (title, rows, period, days) =>
     hide_legend: present(rows).length === 1,
   });
 
-const today = (entity, name) =>
+const today = (entity, name, columns = 6) =>
   entity && {
     type: "statistic",
     entity,
     name,
     stat_type: "change",
     period: { calendar: { period: "day" } },
-    grid_options: { columns: 6, rows: 2 },
+    grid_options: { columns, rows: 2 },
   };
 
 const HIDE_HELP = " Tap the **?** at the top to hide these explanations.";
@@ -180,6 +178,7 @@ const drierOutside = (ids) => {
 };
 
 function overview(ids, config, help, deviceId) {
+  const own = config.extra_controls || [];
   const now = section([
     heading("Now", [
       entry(ids.aerothermal_state, undefined, {
@@ -205,23 +204,6 @@ function overview(ids, config, help, deviceId) {
       "on",
     ),
     statusText(ids),
-    tile(ids.selected_indoor_temperature, "Indoor", trend),
-    tile(ids.selected_outdoor_temperature, "Outdoor", trend),
-    tile(ids.selected_indoor_humidity, "Indoor humidity"),
-    tile(ids.selected_outdoor_humidity, "Outdoor humidity"),
-    tile(ids.indoor_absolute_humidity, "Indoor moisture"),
-    tile(ids.outdoor_absolute_humidity, "Outdoor moisture"),
-    tile(ids.indoor_dew_point, "Dew point"),
-    when(tile(ids.setpoint_heating, "Heating setpoint"), ids.winter_mode, "on"),
-    when(tile(ids.indoor_supply_temperature, "Cooling supply"), ids.winter_mode, "off"),
-    drierOutside(ids),
-    help(
-      "The **dew point** is the temperature at which the indoor air condenses: a cooling floor should stay above it. **Moisture** (grams of water per m³ of air) can be compared between inside and outside." + HIDE_HELP,
-    ),
-  ]);
-
-  const own = config.extra_controls || [];
-  const controls = section([
     heading("Controls"),
     tile(ids.at_home, "At home", toggle),
     tile(ids.winter_mode, "Winter mode", toggle),
@@ -230,27 +212,22 @@ function overview(ids, config, help, deviceId) {
     tile(ids.temperature_max_input, "Maximum", { ...stepper, grid_options: { columns: 6 } }),
     own.length ? list(undefined, own) : null,
     help(
-      "**Maximum** is the temperature you want; changing it sends it to the heat pump. An automation can then change only the value *sent*, for example to store surplus solar energy, and your choice is kept. The sent value is **Maximum temperature**, under *Configuration* on the " +
+      "**Maximum** is the temperature you want; changing it sends it to the heat pump. An automation can then change only the value *sent*, for example to store surplus solar energy, and your choice is kept. The history graph shows the sent value, which is also **Maximum temperature** under *Configuration* on the " +
         `[Sunthalpy device page](/config/devices/device/${deviceId}).`,
     ),
   ]);
 
-  const day = section([
-    heading("Today"),
-    today(ids.electric_total_total, "Electricity"),
-    today(ids.runtime_total, "Running"),
-    today(ids.thermal_heat_heating_mode_total, "Heating"),
-    today(ids.thermal_cool_cooling_mode_total, "Cooling"),
-    today(ids.thermal_heat_acs_total, "Hot water"),
-    // Same card as its neighbours. The mean of a few minutes is the current value.
-    ids.dhw_temperature && {
-      type: "statistic",
-      entity: ids.dhw_temperature,
-      name: "Hot water tank",
-      stat_type: "mean",
-      period: { rolling_window: { duration: { minutes: 15 } } },
-      grid_options: { columns: 6, rows: 2 },
-    },
+  const conditions = section([
+    heading("Conditions"),
+    tile(ids.indoor_absolute_humidity, "Indoor moisture"),
+    tile(ids.outdoor_absolute_humidity, "Outdoor moisture"),
+    tile(ids.indoor_dew_point, "Dew point"),
+    tile(ids.dhw_temperature, "Hot water tank"),
+    when(tile(ids.indoor_supply_temperature, "Cooling supply"), ids.winter_mode, "off"),
+    drierOutside(ids),
+    help(
+      "The **dew point** is the temperature at which the indoor air condenses: a cooling floor should stay above it. **Moisture** (grams of water per m³ of air) can be compared between inside and outside." + HIDE_HELP,
+    ),
   ]);
 
   const recent = section(
@@ -263,7 +240,7 @@ function overview(ids, config, help, deviceId) {
           indoor: ids.selected_indoor_temperature,
           outdoor: ids.selected_outdoor_temperature,
           humidity: ids.selected_indoor_humidity,
-          max: ids.temperature_max_input,
+          max: ids.temperature_max,
           min: ids.temperature_min,
           cop: ids.cop,
           eer: ids.eer,
@@ -271,10 +248,10 @@ function overview(ids, config, help, deviceId) {
         },
       },
       help(
-        "Temperatures and your limits use the °C axis. Coloured areas show the efficiency while the heat pump works. Tap a name below the graph to hide or show it.",
+        "Coloured areas show the efficiency while the heat pump works; touch the graph to read the values. Tap a name below it to hide or show it.",
       ),
     ],
-    { column_span: 3 },
+    { column_span: 2 },
   );
 
   return {
@@ -282,17 +259,17 @@ function overview(ids, config, help, deviceId) {
     path: "overview",
     icon: "mdi:home-thermometer",
     type: "sections",
-    max_columns: 3,
-    sections: [now, controls, day, recent],
+    max_columns: 2,
+    sections: [now, conditions, recent],
   };
 }
 
-// Heat delivered divided by electricity used, since installation.
+// Heat delivered divided by electricity used.
 const efficiency = (ids) => {
   const rows = [
-    ["Heating (COP)", ids.thermal_heat_heating_mode_total, ids.electric_heating_total, "deep-orange"],
-    ["Hot water (COP)", ids.thermal_heat_acs_total, ids.electric_acs_total, "red"],
-    ["Cooling (EER)", ids.thermal_cool_cooling_mode_total, ids.electric_cooling_total, "blue"],
+    ["Heating COP", ids.thermal_heat_heating_mode_total, ids.electric_heating_total, COLORS.heating],
+    ["Hot water COP", ids.thermal_heat_acs_total, ids.electric_acs_total, COLORS.dhw],
+    ["Cooling EER", ids.thermal_cool_cooling_mode_total, ids.electric_cooling_total, COLORS.cooling],
   ]
     .filter(([, delivered, used]) => delivered && used)
     .map(([name, delivered, used, color]) => ({
@@ -324,6 +301,13 @@ function energy(ids, help) {
     bars(`Energy delivered per ${every}`, thermal, period, days),
     bars(`Hours running per ${every}`, running, period, days),
   ];
+  const day = [
+    today(ids.electric_total_total, "Electricity", 12),
+    today(ids.thermal_heat_heating_mode_total, "Heating"),
+    today(ids.thermal_cool_cooling_mode_total, "Cooling"),
+    today(ids.thermal_heat_acs_total, "Hot water"),
+    today(ids.runtime_total, "Running"),
+  ];
   return {
     title: "Energy",
     path: "energy",
@@ -331,8 +315,10 @@ function energy(ids, help) {
     type: "sections",
     max_columns: 2,
     sections: [
+      section([heading("Today", [helpBadge(ids)]), ...day]),
+      section([heading("Efficiency"), efficiency(ids)]),
       section([
-        heading("Last 30 days", [helpBadge(ids)]),
+        heading("Last 30 days"),
         ...graphs("day", 30, "day"),
         help(
           "Energy is worked out from the power readings of each update, so it is an estimate. Add **Electric energy** to the [Energy dashboard](/config/energy) to see it with the rest of your home." +
@@ -340,7 +326,6 @@ function energy(ids, help) {
         ),
       ]),
       section([heading("Long term"), ...graphs("month", 365, "month")]),
-      section([heading("Efficiency"), efficiency(ids)], { column_span: 2 }),
     ],
   };
 }

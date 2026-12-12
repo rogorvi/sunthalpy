@@ -23,8 +23,8 @@ Requires Home Assistant 2026.11 or newer.
 
 | View | Contents |
 | --- | --- |
-| Overview | Current state, room conditions, controls, today's energy, and one history graph |
-| Energy | Electricity, energy delivered and hours running per day and month, average efficiency |
+| Overview | Current state, controls, room conditions and one history graph |
+| Energy | Today's energy, average efficiency (all time, 6 or 3 months, 30 days, today), and electricity, energy delivered and hours running per day and month |
 | Details | Every reading, setpoints and circuit pressure history |
 | Sensors | Which sensor is shown, and all sensors side by side |
 

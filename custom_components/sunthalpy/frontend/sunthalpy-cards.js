@@ -9,17 +9,22 @@ const RANGES = [
   [72, "3 days"],
 ];
 
-// [light, dark] colours, checked for colour-blind separation.
-// axis: "t" = °C, "h" = %, "e" = efficiency
+// The theme colours of heating, hot water and cooling, as on the Energy view.
+const HEATING = "var(--deep-orange-color, #ff6f22)";
+const DHW = "var(--red-color, #f44336)";
+const COOLING = "var(--blue-color, #2196f3)";
+
+// [light, dark] colours; lines avoid the hues of the efficiency areas.
+// axis: "t" = °C, "h" = %, "e" = efficiency (no labels, values in the tooltip)
 const SERIES = [
-  { key: "indoor", label: "Indoor", axis: "t", color: ["#eb6834", "#d95926"], width: 2.5 },
-  { key: "outdoor", label: "Outdoor", axis: "t", color: ["#eda100", "#c98500"], width: 2.5 },
-  { key: "max", label: "Maximum", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "7 4" },
+  { key: "indoor", label: "Indoor", axis: "t", color: ["#6a3fb5", "#a98cf0"], width: 2.5 },
+  { key: "outdoor", label: "Outdoor", axis: "t", color: ["#00897b", "#26a69a"], width: 2.5 },
+  { key: "max", label: "Maximum (sent)", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "7 4" },
   { key: "min", label: "Minimum", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "2 3" },
-  { key: "humidity", label: "Humidity", axis: "h", color: ["#2a78d6", "#3987e5"], width: 1.5 },
-  { key: "cop", label: "COP heating", axis: "e", color: ["#008300", "#008300"], area: true },
-  { key: "cop_dhw", label: "COP hot water", axis: "e", color: ["#e87ba4", "#d55181"], area: true },
-  { key: "eer", label: "EER cooling", axis: "e", color: ["#4a3aa7", "#9085e9"], area: true },
+  { key: "humidity", label: "Humidity", axis: "h", color: ["#a1662f", "#c8955f"], width: 1.5 },
+  { key: "cop", label: "COP heating", axis: "e", color: [HEATING, HEATING], area: true },
+  { key: "cop_dhw", label: "COP hot water", axis: "e", color: [DHW, DHW], area: true },
+  { key: "eer", label: "EER cooling", axis: "e", color: [COOLING, COOLING], area: true },
 ];
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
@@ -121,6 +126,7 @@ class SunthalpyHistoryCard extends HTMLElement {
   _build() {
     this.attachShadow({ mode: "open" }).innerHTML = `
       <style>
+        :host { display: block; }
         ha-card { padding: 16px; }
         .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
         .title { font-size: var(--ha-card-header-font-size, 20px); }
@@ -218,7 +224,7 @@ class SunthalpyHistoryCard extends HTMLElement {
     const width = Math.max(root.querySelector(".plot").clientWidth, 260);
     const height = clamp(Math.round(width * 0.4), 240, 380);
     const left = 34;
-    const right = 80;
+    const right = 30;
     const top = 16;
     const bottom = height - 22;
     const [start, end] = this._span;
@@ -253,12 +259,10 @@ class SunthalpyHistoryCard extends HTMLElement {
       const value = (axis) => scales[axis][0] + (i / 4) * (scales[axis][1] - scales[axis][0]);
       svg += `<line class="grid" x1="${left}" x2="${width - right}" y1="${py}" y2="${py}"/>
         <text x="${left - 5}" y="${py + 4}" text-anchor="end">${+value("t").toFixed(1)}</text>
-        <text x="${width - right + 28}" y="${py + 4}" text-anchor="end">${value("h")}</text>
-        <text x="${width}" y="${py + 4}" text-anchor="end">${+value("e").toFixed(1)}</text>`;
+        <text x="${width}" y="${py + 4}" text-anchor="end">${value("h")}</text>`;
     }
     svg += `<text x="${left - 5}" y="6" text-anchor="end">°C</text>
-      <text x="${width - right + 28}" y="6" text-anchor="end">%</text>
-      <text x="${width}" y="6" text-anchor="end">COP/EER</text>`;
+      <text x="${width}" y="6" text-anchor="end">%</text>`;
 
     // Time labels on round local hours.
     const every = [1, 2, 3, 6, 12, 24].find((h) => (width - left - right) / (this._hours / h) >= 55) || 24;
@@ -279,8 +283,8 @@ class SunthalpyHistoryCard extends HTMLElement {
       const color = s.color[dark];
       const path = stepPath(data[s.key], x, y(s.axis), start, end, s.area ? bottom : undefined);
       svg += s.area
-        ? `<path d="${path}" fill="${color}" fill-opacity="${dark ? 0.55 : 0.4}"/>`
-        : `<path d="${path}" fill="none" stroke="${color}" stroke-width="${s.width}"
+        ? `<path d="${path}" style="fill:${color}" fill-opacity="${dark ? 0.55 : 0.4}"/>`
+        : `<path d="${path}" fill="none" style="stroke:${color}" stroke-width="${s.width}"
              stroke-linejoin="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
     }
     svg += `<line class="cursor grid" y1="${top}" y2="${bottom}" style="display:none;stroke:var(--primary-text-color)"/>`;
@@ -351,55 +355,236 @@ class SunthalpyHistoryCard extends HTMLElement {
   }
 }
 
-// Heat delivered per unit of electricity, as one bar per use.
+const PERIODS = [
+  ["all", "All time"],
+  ["6m", "6 months"],
+  ["3m", "3 months"],
+  ["30d", "30 days"],
+  ["today", "Today"],
+];
+
+const monthsAgo = (months) => {
+  const date = new Date();
+  date.setMonth(date.getMonth() - months);
+  date.setHours(0, 0, 0, 0);
+  return date;
+};
+
+// The window of a period, as Home Assistant's statistics expect it.
+const windowOf = (period) => {
+  if (period === "today") return { calendar: { period: "day" } };
+  if (period === "30d") return { rolling_window: { duration: { days: 30 } } };
+  return { fixed_period: { start_time: monthsAgo(period === "3m" ? 3 : 6).toISOString() } };
+};
+
+// Below this the ratio says nothing.
+const MIN_KWH = 0.05;
+const ratio = (delivered, used) =>
+  used >= MIN_KWH && delivered !== null && delivered !== undefined ? delivered / used : null;
+
+// Heat delivered per kWh of electricity: one number per use, and its trend.
 class SunthalpyEfficiencyCard extends HTMLElement {
   setConfig(config) {
     if (!config.rows) throw new Error("No rows");
     this._config = config;
+    this._period = "30d";
+    try {
+      const saved = localStorage.getItem("sunthalpy-period");
+      if (PERIODS.some(([key]) => key === saved)) this._period = saved;
+    } catch {
+      // Storage may be unavailable.
+    }
+    this._energy = null; // {period, values: {entity: kWh}}
+    this._months = null;
+    this._fetched = 0;
     this._last = "";
   }
 
   set hass(hass) {
-    const value = (entity) => numeric(hass.states[entity]?.state);
-    const rows = this._config.rows.map((row) => {
-      const delivered = value(row.delivered);
-      const used = value(row.used);
-      return { ...row, delivered, used, ratio: used > 0 && delivered !== null ? delivered / used : null };
-    });
-    const key = JSON.stringify(rows);
+    this._hass = hass;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    if (Date.now() - this._fetched > 5 * REFRESH_MS) this._fetch();
+    this._render();
+  }
+
+  connectedCallback() {
+    this._observer = new ResizeObserver(() => this._render());
+    this._observer.observe(this);
+  }
+
+  disconnectedCallback() {
+    this._observer?.disconnect();
+  }
+
+  _ids() {
+    return this._config.rows.flatMap((row) => [row.delivered, row.used]);
+  }
+
+  async _fetch() {
+    this._fetched = Date.now();
+    const period = this._period;
+    const ids = this._ids();
+    try {
+      if (period !== "all") {
+        const results = await Promise.all(
+          ids.map((id) =>
+            this._hass.callWS({
+              type: "recorder/statistic_during_period",
+              statistic_id: id,
+              types: ["change"],
+              ...windowOf(period),
+            }),
+          ),
+        );
+        if (period !== this._period) return;
+        this._energy = {
+          period,
+          values: Object.fromEntries(ids.map((id, i) => [id, results[i]?.change ?? null])),
+        };
+      }
+      const start = monthsAgo(11);
+      start.setDate(1);
+      this._months = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: start.toISOString(),
+        statistic_ids: ids,
+        period: "month",
+        types: ["change"],
+      });
+      this._error = null;
+    } catch (error) {
+      this._error = error.message;
+    }
+    this._render();
+  }
+
+  _values() {
+    if (this._period === "all") {
+      // The totals themselves: everything since installation.
+      return Object.fromEntries(
+        this._ids().map((id) => [id, numeric(this._hass.states[id]?.state)]),
+      );
+    }
+    return this._energy?.period === this._period ? this._energy.values : null;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._hass) return;
+    const values = this._values();
+    const width = Math.max(this.clientWidth - 32, 260);
+    const key = JSON.stringify([this._period, values, this._months, this._error, width]);
     if (key === this._last) return;
     this._last = key;
-    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-    const top = Math.max(6, ...rows.map((r) => Math.ceil(r.ratio || 0)));
+
+    const tiles = this._config.rows
+      .map((row) => {
+        const delivered = values?.[row.delivered] ?? null;
+        const used = values?.[row.used] ?? null;
+        const result = ratio(delivered, used);
+        const detail = !values
+          ? "Loading…"
+          : result === null
+            ? "Not used"
+            : `${delivered.toFixed(1)} kWh from ${used.toFixed(1)} kWh`;
+        return `<div><div class="name"><i style="background:${row.color}"></i>${row.name}</div>
+          <div class="value">${result === null ? "–" : result.toFixed(1)}</div>
+          <small>${detail}</small></div>`;
+      })
+      .join("");
+
     this.shadowRoot.innerHTML = `
       <style>
+        :host { display: block; }
         ha-card { padding: 16px; }
         .title { font-size: var(--ha-card-header-font-size, 20px); }
-        .note, small { color: var(--secondary-text-color); font-size: 12px; }
-        .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 16px; align-items: end; }
-        .value { font-size: 28px; line-height: 1; }
-        .track { grid-column: 1 / -1; height: 10px; border-radius: 4px; background: var(--divider-color); }
-        .bar { height: 100%; border-radius: 4px; }
+        .note, small, .subtitle { color: var(--secondary-text-color); font-size: 12px; }
+        .periods { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+        button { font: inherit; font-size: 13px; color: var(--primary-text-color); background: none; cursor: pointer;
+          border: 1px solid var(--divider-color); border-radius: 16px; padding: 4px 10px; }
+        button[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color);
+          color: var(--text-primary-color); }
+        .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .name { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+        i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+        .value { font-size: 32px; line-height: 1.4; }
+        .subtitle { margin: 16px 0 4px; }
+        svg { display: block; width: 100%; overflow: visible; }
+        svg text { fill: var(--secondary-text-color); font-size: 11px; }
       </style>
       <ha-card>
         <div class="title">${this._config.title}</div>
-        <div class="note">kWh delivered for each kWh of electricity, since installation</div>
-        ${rows
-          .map(
-            (r) => `<div class="row">
-              <div>${r.name}<br><small>${
-                r.ratio === null ? "No data yet" : `${r.delivered.toFixed(1)} kWh from ${r.used.toFixed(1)} kWh`
-              }</small></div>
-              <div class="value">${r.ratio === null ? "–" : r.ratio.toFixed(1)}</div>
-              <div class="track"><div class="bar" style="width:${((r.ratio || 0) / top) * 100}%;background:${r.color}"></div></div>
-            </div>`,
-          )
-          .join("")}
+        <div class="note">kWh delivered for each kWh of electricity</div>
+        <div class="periods">${PERIODS.map(
+          ([period, label]) =>
+            `<button data-period="${period}" aria-pressed="${period === this._period}">${label}</button>`,
+        ).join("")}</div>
+        <div class="values">${tiles}</div>
+        ${this._error ? `<div class="note">Statistics are not available: ${this._error}</div>` : this._trend(width)}
       </ha-card>`;
+
+    for (const button of this.shadowRoot.querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        this._period = button.dataset.period;
+        try {
+          localStorage.setItem("sunthalpy-period", this._period);
+        } catch {
+          // Not remembered.
+        }
+        this._render();
+        this._fetch();
+      });
+    }
+  }
+
+  // Efficiency of each month of the last year.
+  _trend(width) {
+    if (!this._months) return "";
+    const energy = (id, start) =>
+      this._months[id]?.find((point) => point.start === start)?.change ?? null;
+    const months = [
+      ...new Set(Object.values(this._months).flatMap((points) => points.map((p) => p.start))),
+    ].sort((a, b) => a - b);
+    const lines = this._config.rows.map((row) => ({
+      ...row,
+      values: months.map((m) => ratio(energy(row.delivered, m), energy(row.used, m))),
+    }));
+    const all = lines.flatMap((line) => line.values).filter((v) => v !== null);
+    if (!all.length) return "";
+    const height = 140;
+    const top = Math.max(4, Math.ceil(Math.max(...all) / 2) * 2);
+    const x = (i) => 28 + ((i + 0.5) / months.length) * (width - 28);
+    const y = (v) => height - 20 - (Math.min(v, top) / top) * (height - 30);
+    const locale = this._hass.locale?.language;
+    const label = (m) => new Date(m).toLocaleDateString(locale, { month: "short" });
+    let svg = [0, top / 2, top]
+      .map(
+        (v) => `<line x1="28" x2="${width}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--divider-color)"/>
+          <text x="22" y="${y(v) + 4}" text-anchor="end">${v}</text>`,
+      )
+      .join("");
+    svg += months
+      .map((m, i) => `<text x="${x(i)}" y="${height - 4}" text-anchor="middle">${label(m)}</text>`)
+      .join("");
+    for (const line of lines) {
+      let path = "";
+      let drawing = false;
+      line.values.forEach((v, i) => {
+        if (v === null) {
+          drawing = false;
+          return;
+        }
+        path += `${drawing ? "L" : "M"}${x(i)} ${y(v)}`;
+        drawing = true;
+        svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${line.color}"><title>${line.name}, ${label(months[i])}: ${v.toFixed(1)}</title></circle>`;
+      });
+      svg += `<path d="${path}" fill="none" stroke-width="2" style="stroke:${line.color}"/>`;
+    }
+    return `<div class="subtitle">By month</div>
+      <svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="Efficiency by month">${svg}</svg>`;
   }
 
   getCardSize() {
-    return 4;
+    return 6;
   }
 
   getGridOptions() {
