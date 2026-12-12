@@ -1,12 +1,104 @@
-# Home Assistant Sunthalpy Integration
-The `Suntahlpy` [Home Assistant](https://www.home-assistant.io) integration allows you to interact with your [Suntahlpy](https://sunthalpy.com/) installation inside Home Assistant as you would from the [Suntahlpy client webpage](https://cliente.sunthalpy.com/).
+# Sunthalpy for Home Assistant
 
-This integration also creates some additional helper sensors for energy monitoring. This allows for an easier integration with the default Energy dashbpoard in Home Assistant.
+Monitor and control your [Sunthalpy](https://sunthalpy.com/) aerothermal
+installation in [Home Assistant](https://www.home-assistant.io), with a
+ready-made dashboard.
 
-**Note**: This integration is not developed or supported by Sunthalpy Engineering, S.L. It is provided “as is,” and you use it at your own risk.
-**Note**: This custom integration is based on [integration_blueprint template](https://github.com/ludeeus/integration_blueprint). Most of this project content remains as it was in the blueprint.
+> Not developed or supported by Sunthalpy Engineering, S.L. Provided as is; use
+> it at your own risk.
 
+Requires Home Assistant 2026.11 or newer.
 
-## Installation
+## Install
 
-Use [HACS](https://hacs.xyz)
+1. Open **Settings → Marketplace** (HACS), add `rogorvi/sunthalpy` as a custom
+   repository of type *Integration* and download it.
+2. Restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Sunthalpy**, and sign in
+   with your Sunthalpy account.
+4. **Settings → Dashboards → Add dashboard → Sunthalpy**, then reload the page
+   if it is not listed yet.
+
+## Dashboard
+
+| View | Contents |
+| --- | --- |
+| Overview | Current state, room conditions, controls, today's energy, last 36 hours |
+| Energy | Electricity used and energy delivered per day and month, average performance |
+| Details | Every reading, setpoints and circuit pressure history |
+| Sensors | Which sensor is shown, and all sensors side by side |
+
+It uses built-in cards only. To add your own entities under *Controls*, edit the
+dashboard's raw configuration:
+
+```yaml
+strategy:
+  type: custom:sunthalpy
+  extra_controls:
+    - input_select.ventilador
+```
+
+The **?** button hides the explanations.
+
+## Your own sensors
+
+Press **Configure** on the integration to add indoor and outdoor temperature and
+humidity sensors. On the dashboard's *Sensors* view you then pick which one is
+shown, or the average of all of them. The result is available as
+`sensor.sunthalpy_selected_*`, and also sets the dew point and the moisture
+(g/m³) sensors.
+
+The same dialog sets how often Sunthalpy is polled (60 s by default).
+
+## Maximum temperature and solar surplus
+
+| Entity | Meaning |
+| --- | --- |
+| `number.sunthalpy_maximum_temperature_input` | What **you** want. Changing it sends it to the heat pump. |
+| `number.sunthalpy_maximum_temperature` | What the heat pump has. |
+
+An automation can change `number.sunthalpy_maximum_temperature` (for example
+while there is surplus solar power) without losing your choice. Have it read the
+input, and trigger it on changes of the input too.
+
+## Energy and history
+
+Only totals are recorded: electricity (in total and for heating, cooling and hot
+water), thermal energy (heating, cooling, hot water) and runtime. Daily, weekly
+or monthly values come from Home Assistant's statistics, for example with the
+*Statistic* and *Statistics graph* cards. For the Energy dashboard, add
+`sensor.sunthalpy_electric_energy`.
+
+Energy is integrated from the power readings, so it is an estimate.
+
+## Upgrading from 2.x
+
+Update and restart; **do not remove the integration first**. Sensors that stay
+keep their entity ID, so their history and statistics continue, and the totals
+carry on from where they were. No migration script is needed. Making a Home
+Assistant backup before updating is still a good idea.
+
+Then:
+
+- **Automations:** replace `input_number.sunthalpy_maximum_temperature_input`
+  with `number.sunthalpy_maximum_temperature_input`. It starts with the old
+  helper's value, after which you can delete the helper.
+- **Own dashboards and templates:** these entities no longer exist:
+
+  | Removed | Use instead |
+  | --- | --- |
+  | `sensor.sunthalpy_*_today` | Statistics of the matching total, per day |
+  | `sensor.sunthalpy_heating_thermal_energy` | Thermal energy used for heating plus for DHW |
+  | `sensor.sunthalpy_cooling_thermal_energy` | `sensor.sunthalpy_thermal_energy_used_for_cooling` |
+  | Internal bus sensors (were disabled by default) | **Download diagnostics** on the integration |
+
+- **Statistics of removed sensors:** Home Assistant may list them under
+  *Developer tools → Statistics* as having no entity. Their old data is kept
+  unless you delete it there.
+
+## Troubleshooting
+
+- A changed password raises a *sign in again* prompt.
+- **Download diagnostics** on the integration shows the raw readings (without
+  your credentials).
+- The Sunthalpy server's certificate is not verified by this integration.

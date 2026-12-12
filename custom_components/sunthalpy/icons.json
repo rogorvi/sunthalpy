@@ -1,0 +1,94 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "running": {
+        "default": "mdi:heat-pump"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "temperature_max": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "temperature_max_input": {
+        "default": "mdi:thermometer-high"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "default": "mdi:swap-horizontal"
+      },
+      "indoor_humidity_source": {
+        "default": "mdi:swap-horizontal"
+      },
+      "outdoor_temperature_source": {
+        "default": "mdi:swap-horizontal"
+      },
+      "outdoor_humidity_source": {
+        "default": "mdi:swap-horizontal"
+      }
+    },
+    "sensor": {
+      "cop": {
+        "default": "mdi:gauge"
+      },
+      "eer": {
+        "default": "mdi:gauge"
+      },
+      "compressor_rpm": {
+        "default": "mdi:engine"
+      },
+      "indoor_dew_point": {
+        "default": "mdi:water-thermometer"
+      },
+      "aerothermal_state": {
+        "default": "mdi:heat-pump",
+        "state": {
+          "heating": "mdi:radiator",
+          "cooling": "mdi:snowflake",
+          "acs": "mdi:water-boiler",
+          "acs_heating_waiting": "mdi:water-boiler",
+          "acs_cooling_waiting": "mdi:water-boiler",
+          "idle": "mdi:heat-pump-outline"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "default": "mdi:radiator"
+      },
+      "thermal_heat_acs_total": {
+        "default": "mdi:water-boiler"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "electric_total_total": {
+        "default": "mdi:lightning-bolt"
+      },
+      "electric_heating_total": {
+        "default": "mdi:lightning-bolt"
+      },
+      "electric_cooling_total": {
+        "default": "mdi:lightning-bolt"
+      },
+      "electric_acs_total": {
+        "default": "mdi:lightning-bolt"
+      },
+      "runtime_total": {
+        "default": "mdi:timer-play"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "default": "mdi:snowflake"
+      },
+      "at_home": {
+        "default": "mdi:home-account"
+      },
+      "show_explanations": {
+        "default": "mdi:help-circle-outline"
+      }
+    }
+  }
+}

@@ -2,195 +2,168 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import Any, Final
+from typing import Final
 
-
-def is_truthy(value: Any) -> bool:
-    """
-    Return ``True`` if ``value`` represents a "set" boolean state.
-
-    The Sunthalpy API uses ``0/1``, ``"0"/"1"``, ``True/False``, and
-    occasionally string variants of ``on``/``off`` to encode booleans, so
-    every entity that interprets a boolean address should funnel through
-    this helper.
-    """
-    if value is None:
-        return False
-    return value in TRUTHY_VALUES
-
+from homeassistant.const import Platform
 
 LOGGER: Logger = getLogger(__package__)
 
 DOMAIN: Final = "sunthalpy"
-MANUFACTURER: Final = "Sunthalpy"
-MODEL: Final = "Aerothermal home"
-ATTRIBUTION: Final = "Data provided by Sunthalpy"
+VERSION: Final = "3.0.0"
+PLATFORMS: Final = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
-# Network configuration
-BASE_URL: Final = "https://cliente.sunthalpy.com:12345/api/client"
-HEADERS: Final[dict[str, str]] = {
-    "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0",
-}
-HTTP_TIMEOUT_S: Final = 10
+FRONTEND_URL: Final = "/sunthalpy_static/sunthalpy-strategy.js"
+
+# Options
+CONF_SCAN_INTERVAL: Final = "scan_interval"
 DEFAULT_SCAN_INTERVAL_S: Final = 60
+MIN_SCAN_INTERVAL_S: Final = 30
+MAX_SCAN_INTERVAL_S: Final = 600
 
-# Storage / recorder hints
+# Storage. The key and version are the same as in 2.x so totals carry over.
 STORAGE_VERSION: Final = 1
 STORAGE_KEY_FMT: Final = "sunthalpy_energy_{entry_id}"
 
-# After a switch/number write the API can take several seconds to start
-# returning the new value. We keep the optimistic write live for this many
-# poll cycles before giving up and trusting whatever the API reports.
-PENDING_WRITE_POLLS: Final = 2
+# API
+BASE_URL: Final = "https://cliente.sunthalpy.com:12345/api/client"
+HTTP_TIMEOUT_S: Final = 10
+TOKEN_MAX_AGE_S: Final = 3600
 
-# Set of values the API uses to mean "true" for boolean addresses.
-TRUTHY_VALUES: Final[frozenset[Any]] = frozenset(
-    {True, "1", "true", "True", "TRUE", "on", "ON", "On"},
-)
-
-# UUIDs identifying which "device" the data belongs to in the API
+# One "device" in the API per group of addresses.
 UUIDS: Final[dict[str, str]] = {
     "user_sets": "0e115d1a-9786-403b-831d-10ec07b7d906",
     "main_data": "be539f06-ed9c-4a84-96c2-0cf2b002ac31",
     "other_data": "5f1b91c4-2311-49eb-804c-7d73e6e7fbcc",
 }
 
-# Synthetic / computed bucket — values produced by the coordinator
-CALC_BUCKET: Final = "calc_data"
 
-# ---------------------------------------------------------------------------
-# Physical safety bounds
-# ---------------------------------------------------------------------------
-# Aerothermal heat pumps in residential settings rarely exceed ~30 kW.
-# The API has been observed to occasionally return values >100 kW, which
-# are physically impossible for this kind of equipment. We clamp at 50 kW
-# to leave some headroom and still discard obviously bogus spikes.
-MAX_THERMAL_POWER_KW: Final = 50.0
-MAX_ELECTRIC_POWER_KW: Final = 50.0
+@dataclass(frozen=True)
+class Point:
+    """Where a value lives in the API and which readings are plausible."""
 
-# Performance coefficients — physically capped at ~10 in extreme conditions
-MAX_COP: Final = 10.0
-MAX_EER: Final = 10.0
-
-# Reasonable household pressure range
-MAX_CIRCUIT_PRESSURE_BAR: Final = 5.0
-
-# Temperature clamps
-TEMP_MIN_C_INDOOR: Final = 0.0
-TEMP_MAX_C_INDOOR: Final = 60.0
-TEMP_MIN_C_OUTDOOR: Final = -50.0
-TEMP_MAX_C_OUTDOOR: Final = 60.0
-TEMP_MIN_C_CIRCUIT: Final = 0.0
-TEMP_MAX_C_CIRCUIT: Final = 90.0
-TEMP_MIN_C_ACS: Final = 0.0
-TEMP_MAX_C_ACS: Final = 90.0
-
-# ACS detection heuristic: when return-water temp is this many degrees
-# above the heating setpoint, the unit is producing domestic hot water
-# rather than space heating.
-ACS_RETURN_OFFSET_C: Final = 5.0
+    bucket: str
+    address: str
+    low: float | None = None
+    high: float | None = None
+    boolean: bool = False
 
 
-# ---------------------------------------------------------------------------
-# Aerothermal operating modes
-# ---------------------------------------------------------------------------
-class AeroMode:
-    """Operating modes the aerothermal unit can be in."""
-
-    IDLE: Final = "idle"
-    COOLING: Final = "cooling"
-    HEATING: Final = "heating"
-    ACS: Final = "acs"
-    ACS_HEATING_WAITING: Final = "acs_heating_waiting"
-    ACS_COOLING_WAITING: Final = "acs_cooling_waiting"
-    UNKNOWN: Final = "unknown"
+def _other(address: str, low: float | None = None, high: float | None = None) -> Point:
+    return Point("other_data", address, low, high)
 
 
-AERO_MODES: Final[tuple[str, ...]] = (
-    AeroMode.IDLE,
-    AeroMode.COOLING,
-    AeroMode.HEATING,
-    AeroMode.ACS,
-    AeroMode.ACS_HEATING_WAITING,
-    AeroMode.ACS_COOLING_WAITING,
-    AeroMode.UNKNOWN,
+POINTS: Final[dict[str, Point]] = {
+    # Settings
+    "at_home": Point("user_sets", "0000", boolean=True),
+    "winter_mode": Point("user_sets", "0100", boolean=True),
+    "temperature_min": Point("user_sets", "1100", 17.9, 27.9),
+    "temperature_max": Point("user_sets", "1101", 18.0, 28.0),
+    # Room
+    "indoor_temperature": Point("main_data", "103", 0, 60),
+    "indoor_humidity": Point("main_data", "102", 0, 100),
+    # Heat pump
+    "outdoor_temperature": _other("20", -50, 60),
+    "indoor_supply_temperature": _other("1", 0, 90),
+    "indoor_return_temperature": _other("2", 0, 90),
+    "outdoor_supply_temperature": _other("4", 0, 90),
+    "outdoor_return_temperature": _other("5", 0, 90),
+    "circuit_pressure": _other("6", 0, 5),
+    "dhw_temperature": _other("11", 0, 90),
+    "alarm": Point("other_data", "32", boolean=True),
+    # The API sometimes reports impossible spikes, hence the upper limits.
+    "power_heating": _other("133", 0, 50),
+    "power_cooling": _other("134", 0, 50),
+    "power_electric": _other("135", 0, 50),
+    "cop": _other("136", 0, 10),
+    "eer": _other("137", 0, 10),
+    "setpoint_dhw": _other("168", 0, 90),
+    "setpoint_heating": _other("170", 0, 90),
+    "setpoint_cooling": _other("175", 0, 90),
+    "compressor_rpm": _other("5002", 0),
+    # Only used to work out the operating mode
+    "winter_mode_online": Point("other_data", "202", boolean=True),
+    "bus_demand_dg1": Point("other_data", "5183", boolean=True),
+}
+
+# Gap enforced between the minimum and maximum temperature.
+MIN_MAX_SPREAD_C: Final = 0.1
+
+# Return water this far above the heating setpoint means hot water (DHW).
+DHW_RETURN_OFFSET_C: Final = 5.0
+
+# Operating modes
+MODE_IDLE: Final = "idle"
+MODE_COOLING: Final = "cooling"
+MODE_HEATING: Final = "heating"
+MODE_DHW: Final = "acs"
+MODE_DHW_HEATING_WAITING: Final = "acs_heating_waiting"
+MODE_DHW_COOLING_WAITING: Final = "acs_cooling_waiting"
+MODE_UNKNOWN: Final = "unknown"
+
+DHW_MODES: Final = frozenset(
+    {MODE_DHW, MODE_DHW_HEATING_WAITING, MODE_DHW_COOLING_WAITING}
 )
+ACTIVE_MODES: Final = frozenset({MODE_HEATING, MODE_COOLING}) | DHW_MODES
+MODES: Final = [
+    MODE_IDLE,
+    MODE_COOLING,
+    MODE_HEATING,
+    MODE_DHW,
+    MODE_DHW_HEATING_WAITING,
+    MODE_DHW_COOLING_WAITING,
+    MODE_UNKNOWN,
+]
 
-# Modes where the unit is actively running (used for runtime accumulation).
-ACTIVE_MODES: Final[frozenset[str]] = frozenset(
-    {
-        AeroMode.COOLING,
-        AeroMode.HEATING,
-        AeroMode.ACS,
-        AeroMode.ACS_HEATING_WAITING,
-        AeroMode.ACS_COOLING_WAITING,
-    }
-)
+# Accumulated totals: storage key -> unique id suffix (unchanged from 2.x)
+TOTALS: Final[dict[str, str]] = {
+    "thermal_heat_heating": "thermal_heat_heating_mode_total",
+    "thermal_heat_acs": "thermal_heat_acs_total",
+    "thermal_cool_cooling": "thermal_cool_cooling_mode_total",
+    "electric_total": "electric_total_total",
+    "electric_heating": "electric_heating_total",
+    "electric_cooling": "electric_cooling_total",
+    "electric_acs": "electric_acs_total",
+    "runtime_hours": "runtime_total",
+}
 
+# Entities of 2.x that no longer exist. Daily values now come from Home
+# Assistant's statistics of the totals.
+OBSOLETE: Final[dict[str, tuple[str, ...]]] = {
+    "sensor": (
+        *(f"{suffix.removesuffix('_total')}_daily" for suffix in TOTALS.values()),
+        "thermal_heat_total_daily",
+        "thermal_heat_total_total",
+        "thermal_cool_total_daily",
+        "thermal_cool_total_total",
+        "bus_demand_dhw",
+        "bus_demand_dg1",
+        "bus_program",
+        "bus_pump_on",
+    ),
+    "binary_sensor": ("ngrok_online", "summer_mode_online", "winter_mode_online"),
+}
 
-# ---------------------------------------------------------------------------
-# API addresses (as strings — that is how the upstream API keys them)
-# ---------------------------------------------------------------------------
-class Addr:
-    """Human-readable aliases for the numeric API addresses."""
+# Additional sensors
+SOURCE_SUNTHALPY: Final = "sunthalpy"
+SOURCE_AVERAGE: Final = "average"
 
-    # user_sets
-    AT_HOME: Final = "0000"
-    WINTER_MODE: Final = "0100"
-    TEMP_MIN: Final = "1100"
-    TEMP_MAX: Final = "1101"
-    NGROK_ON: Final = "1800"
-
-    # main_data
-    INDOOR_HUMIDITY: Final = "102"
-    INDOOR_TEMP: Final = "103"
-
-    # other_data
-    SUPPLY_TEMP_INDOOR: Final = "1"
-    RETURN_TEMP_INDOOR: Final = "2"
-    SUPPLY_TEMP_OUTDOOR: Final = "4"
-    RETURN_TEMP_OUTDOOR: Final = "5"
-    CIRCUIT_PRESSURE: Final = "6"
-    ACS_TEMP: Final = "11"
-    OUTDOOR_TEMP: Final = "20"
-    ALARM: Final = "32"
-    POWER_HEAT: Final = "133"
-    POWER_COOL: Final = "134"
-    POWER_ELEC: Final = "135"
-    COP: Final = "136"
-    EER: Final = "137"
-    SETPOINT_ACS: Final = "168"
-    SETPOINT_HEAT: Final = "170"
-    SETPOINT_COOL: Final = "175"
-    SUMMER_MODE_ONLINE: Final = "201"
-    WINTER_MODE_ONLINE: Final = "202"
-    COMPRESSOR_RPM: Final = "5002"
-    BUS_DEMAND_ACS: Final = "5181"
-    BUS_DEMAND_DG1: Final = "5183"
-    BUS_PROGRAM: Final = "5188"
-    BUS_PUMP_ON: Final = "5257"
-
-    # calc data (synthetic)
-    DEW_POINT: Final = "0000"
-    AERO_STATE: Final = "0001"
-    IS_ON: Final = "0002"
+# Quantity -> the Sunthalpy value for it, if the heat pump measures it.
+QUANTITIES: Final[dict[str, str | None]] = {
+    "indoor_temperature": "indoor_temperature",
+    "indoor_humidity": "indoor_humidity",
+    "outdoor_temperature": "outdoor_temperature",
+    "outdoor_humidity": None,
+}
 
 
-# ---------------------------------------------------------------------------
-# Energy categories — every category produces a daily and a cumulative sensor
-# ---------------------------------------------------------------------------
-class EnergyCat:
-    """Stable identifiers for accumulated energy buckets."""
-
-    THERMAL_HEAT_TOTAL: Final = "thermal_heat_total"
-    THERMAL_COOL_TOTAL: Final = "thermal_cool_total"
-    THERMAL_HEAT_HEATING: Final = "thermal_heat_heating"
-    THERMAL_HEAT_ACS: Final = "thermal_heat_acs"
-    THERMAL_COOL_COOLING: Final = "thermal_cool_cooling"
-    ELECTRIC_TOTAL: Final = "electric_total"
-    ELECTRIC_HEATING: Final = "electric_heating"
-    ELECTRIC_COOLING: Final = "electric_cooling"
-    ELECTRIC_ACS: Final = "electric_acs"
-    RUNTIME_HOURS: Final = "runtime_hours"
+def extra_option(quantity: str) -> str:
+    """Return the options key listing the extra sensors of a quantity."""
+    return f"extra_{quantity}"
