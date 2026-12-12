@@ -391,14 +391,19 @@ function details(ids, help) {
       section(
         [
           heading("Maintenance"),
-          history("Last 3 days", 72, [
-            entry(ids.aerothermal_state, "Mode"),
-            entry(ids.circuit_pressure, "Circuit pressure"),
-          ]),
-          statistics(
-            "Circuit pressure, last 90 days",
-            [entry(ids.circuit_pressure, "Pressure")],
-            { stat_types: ["min", "mean", "max"], period: "day", days_to_show: 90 },
+          ids.circuit_pressure && {
+            type: "custom:sunthalpy-pressure-card",
+            title: "Operation and circuit pressure",
+            entities: {
+              mode: ids.aerothermal_state,
+              pressure: ids.circuit_pressure,
+              heating: ids.thermal_heat_heating_mode_total,
+              dhw: ids.thermal_heat_acs_total,
+              cooling: ids.thermal_cool_cooling_mode_total,
+            },
+          },
+          help(
+            "The colours show what the heat pump was doing and the dashed line is the 1.0 bar limit. Up to 1 week the times are exact; for longer periods each hour or day is split by the energy delivered for each use.",
           ),
         ],
         { column_span: 3 },

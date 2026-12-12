@@ -28,7 +28,7 @@ Requires Home Assistant 2026.11 or newer.
 | Details | Every reading, setpoints and circuit pressure history |
 | Sensors | Which sensor is shown, and all sensors side by side |
 
-The history and efficiency graphs are cards shipped with the integration;
+The history, efficiency and pressure graphs are cards shipped with the integration;
 everything else is built into Home Assistant. To add your own entities under *Controls*, edit the
 dashboard's raw configuration:
 
@@ -63,6 +63,9 @@ while there is surplus solar power) without losing your choice. Have it read the
 input, and trigger it on changes of the input too.
 
 ## Low circuit pressure
+
+The Details view draws the pressure over what the heat pump was doing, from 1 day
+to 1 year. Beyond 1 week it uses long-term statistics, which are never purged.
 
 `binary_sensor.sunthalpy_low_circuit_pressure` turns on below 1.0 bar and off
 again from 1.05 bar. To be notified:
