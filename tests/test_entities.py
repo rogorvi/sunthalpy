@@ -1,8 +1,12 @@
 """Settings, additional sensors and derived values."""
 
+import copy
+
 from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
+
+from .conftest import READINGS
 
 
 async def _setup(hass, entry) -> None:
@@ -97,3 +101,19 @@ async def test_removed_extra_sensor_leaves_nothing(hass, api, entry) -> None:
     await hass.async_block_till_done()
     assert hass.states.get("sensor.sunthalpy_outdoor_absolute_humidity") is None
     assert hass.states.get("sensor.sunthalpy_selected_outdoor_humidity") is None
+
+
+async def test_low_pressure(hass, api, entry, freezer) -> None:
+    """The warning starts below 1.0 bar and clears from 1.05."""
+    await _setup(hass, entry)
+    low = "binary_sensor.sunthalpy_low_circuit_pressure"
+    assert _state(hass, low) == "off"
+
+    for pressure, expected in ((0.9, "on"), (1.02, "on"), (1.1, "off"), (1.0, "off")):
+        readings = copy.deepcopy(READINGS)
+        readings["other_data"]["6"] = pressure
+        api.return_value = readings
+        freezer.tick(60)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert _state(hass, low) == expected, pressure

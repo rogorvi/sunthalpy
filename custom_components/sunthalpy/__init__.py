@@ -14,7 +14,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SunthalpyApiClient
-from .const import DOMAIN, FRONTEND_URL, OBSOLETE, PLATFORMS, VERSION
+from .const import (
+    DOMAIN,
+    FRONTEND_SCRIPTS,
+    FRONTEND_URL,
+    OBSOLETE,
+    PLATFORMS,
+    VERSION,
+)
 from .coordinator import SunthalpyCoordinator, storage
 
 if TYPE_CHECKING:
@@ -32,13 +39,14 @@ def _digest(path: Path) -> str:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa: ARG001
     """Serve and load the dashboard."""
-    script = Path(__file__).parent / "frontend" / "sunthalpy-strategy.js"
+    folder = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_URL, str(script), cache_headers=False)]
+        [StaticPathConfig(FRONTEND_URL, str(folder), cache_headers=False)]
     )
-    # The address changes with the file, so browsers never keep an old copy.
-    digest = await hass.async_add_executor_job(_digest, script)
-    add_extra_js_url(hass, f"{FRONTEND_URL}?v={VERSION}-{digest}")
+    for name in FRONTEND_SCRIPTS:
+        # The address changes with the file, so browsers never keep an old copy.
+        digest = await hass.async_add_executor_job(_digest, folder / name)
+        add_extra_js_url(hass, f"{FRONTEND_URL}/{name}?v={VERSION}-{digest}")
     return True
 
 

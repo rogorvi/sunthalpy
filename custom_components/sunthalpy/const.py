@@ -20,7 +20,8 @@ PLATFORMS: Final = [
     Platform.SWITCH,
 ]
 
-FRONTEND_URL: Final = "/sunthalpy_static/sunthalpy-strategy.js"
+FRONTEND_URL: Final = "/sunthalpy_static"
+FRONTEND_SCRIPTS: Final = ("sunthalpy-cards.js", "sunthalpy-strategy.js")
 
 # Options
 CONF_SCAN_INTERVAL: Final = "scan_interval"
@@ -92,6 +93,11 @@ POINTS: Final[dict[str, Point]] = {
     "winter_mode_online": Point("other_data", "202", boolean=True),
     "bus_demand_dg1": Point("other_data", "5183", boolean=True),
 }
+
+# Below this the water circuit needs refilling. The warning clears a little
+# higher, so a reading hovering around the limit does not repeat notifications.
+PRESSURE_LOW_BAR: Final = 1.0
+PRESSURE_OK_BAR: Final = 1.05
 
 # Gap enforced between the minimum and maximum temperature.
 MIN_MAX_SPREAD_C: Final = 0.1

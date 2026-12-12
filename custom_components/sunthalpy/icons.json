@@ -3,6 +3,12 @@
     "binary_sensor": {
       "running": {
         "default": "mdi:heat-pump"
+      },
+      "low_circuit_pressure": {
+        "default": "mdi:gauge",
+        "state": {
+          "on": "mdi:gauge-low"
+        }
       }
     },
     "number": {

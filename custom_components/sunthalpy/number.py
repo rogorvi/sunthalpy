@@ -10,7 +10,7 @@ from homeassistant.components.number import (
     NumberMode,
     RestoreNumber,
 )
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfTemperature
 
 from .const import POINTS
 from .entity import SunthalpyEntity
@@ -61,6 +61,10 @@ class TemperatureLimit(_Temperature):
     def __init__(self, coordinator: SunthalpyCoordinator, key: str) -> None:
         """Initialise for one limit."""
         super().__init__(coordinator, key, key)
+        # The maximum sent to the heat pump is meant for automations, so it
+        # sits under "Configuration" on the device page.
+        if key == "temperature_max":
+            self._attr_entity_category = EntityCategory.CONFIG
 
     @property
     def native_value(self) -> float | None:

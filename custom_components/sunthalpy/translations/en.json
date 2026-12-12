@@ -63,6 +63,9 @@
       },
       "running": {
         "name": "Running"
+      },
+      "low_circuit_pressure": {
+        "name": "Low circuit pressure"
       }
     },
     "number": {

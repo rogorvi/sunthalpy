@@ -23,12 +23,13 @@ Requires Home Assistant 2026.11 or newer.
 
 | View | Contents |
 | --- | --- |
-| Overview | Current state, room conditions, controls, today's energy, last 36 hours |
-| Energy | Electricity used and energy delivered per day and month, average performance |
+| Overview | Current state, room conditions, controls, today's energy, and one history graph |
+| Energy | Electricity, energy delivered and hours running per day and month, average efficiency |
 | Details | Every reading, setpoints and circuit pressure history |
 | Sensors | Which sensor is shown, and all sensors side by side |
 
-It uses built-in cards only. To add your own entities under *Controls*, edit the
+The history and efficiency graphs are cards shipped with the integration;
+everything else is built into Home Assistant. To add your own entities under *Controls*, edit the
 dashboard's raw configuration:
 
 ```yaml
@@ -55,11 +56,31 @@ The same dialog sets how often Sunthalpy is polled (60 s by default).
 | Entity | Meaning |
 | --- | --- |
 | `number.sunthalpy_maximum_temperature_input` | What **you** want. Changing it sends it to the heat pump. |
-| `number.sunthalpy_maximum_temperature` | What the heat pump has. |
+| `number.sunthalpy_maximum_temperature` | What the heat pump has. On the device page, under *Configuration*; not on the dashboard. |
 
 An automation can change `number.sunthalpy_maximum_temperature` (for example
 while there is surplus solar power) without losing your choice. Have it read the
 input, and trigger it on changes of the input too.
+
+## Low circuit pressure
+
+`binary_sensor.sunthalpy_low_circuit_pressure` turns on below 1.0 bar and off
+again from 1.05 bar. To be notified:
+
+```yaml
+alias: Sunthalpy low pressure
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.sunthalpy_low_circuit_pressure
+    from: "off"
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        Heat pump circuit pressure is
+        {{ states('sensor.sunthalpy_circuit_pressure') }} bar.
+```
 
 ## Energy and history
 
