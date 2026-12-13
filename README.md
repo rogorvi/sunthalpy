@@ -10,6 +10,7 @@ ready-made dashboard.
 <p align="center">
   <img src="screenshots/01-dashboard_main.png" alt="Dashboard overview: current state, controls, room conditions and history graph" width="49%">
   <img src="screenshots/02-dashboard_energy.png" alt="Dashboard energy view: today, average efficiency and energy per day and month" width="49%">
+  <img src="screenshots/03-dashboard_energy.png" alt="Dashboard energy view: today, average efficiency and energy per day and month" width="49%">
 </p>
 
 Requires Home Assistant 2026.11 or newer.
