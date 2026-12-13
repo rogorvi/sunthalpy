@@ -277,8 +277,9 @@ function energy(ids, help, t) {
     bars(t[`hours_per_${period}`], running, period, days),
   ];
   const day = [
-    today(ids.electric_total_total, t.electricity),
+    // Electricity is always in the right-hand column.
     today(ids.runtime_total, t.running),
+    today(ids.electric_total_total, t.electricity),
     today(ids.thermal_heat_heating_mode_total, t.heating),
     today(ids.electric_heating_total, t.heating_electricity),
     today(ids.thermal_cool_cooling_mode_total, t.cooling),

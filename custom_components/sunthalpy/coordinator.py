@@ -29,6 +29,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_S,
     DHW_MODES,
     DHW_RETURN_OFFSET_C,
+    DHW_RETURN_OFFSET_END_C,
     DOMAIN,
     LOGGER,
     MIN_MAX_SPREAD_C,
@@ -87,8 +88,15 @@ def parse(value: Any, point: Point) -> float | bool | None:
     return number
 
 
-def operating_mode(values: dict[str, Any]) -> str:  # noqa: PLR0911
-    """Work out what the heat pump is doing."""
+def operating_mode(  # noqa: PLR0911
+    values: dict[str, Any],
+    hot_water: bool = False,  # noqa: FBT001, FBT002
+) -> str:
+    """
+    Work out what the heat pump is doing.
+
+    ``hot_water`` tells whether it was making hot water at the last reading.
+    """
     heat = values.get("power_heating")
     cool = values.get("power_cooling")
     if heat is None or cool is None:
@@ -99,11 +107,11 @@ def operating_mode(values: dict[str, Any]) -> str:  # noqa: PLR0911
         return MODE_IDLE
     returning = values.get("indoor_return_temperature")
     setpoint = values.get("setpoint_heating")
-    if (
-        returning is None
-        or setpoint is None
-        or returning <= setpoint + DHW_RETURN_OFFSET_C
-    ):
+    # The server sometimes leaves values out: then nothing has changed.
+    if returning is not None and setpoint is not None:
+        offset = DHW_RETURN_OFFSET_END_C if hot_water else DHW_RETURN_OFFSET_C
+        hot_water = returning > setpoint + offset
+    if not hot_water:
         return MODE_HEATING
     if not values.get("bus_demand_dg1"):
         return MODE_DHW
@@ -162,6 +170,7 @@ class SunthalpyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.raw: dict[str, dict[str, Any]] = {}
         self.totals: dict[str, float] = dict.fromkeys(TOTALS, 0.0)
         self.selection: dict[str, str] = {}
+        self._hot_water = False
         self._store = storage(hass, entry.entry_id)
         self._previous: tuple[datetime, dict[str, float], str] | None = None
         # Written values the API does not report back yet: key -> (value, until)
@@ -203,7 +212,10 @@ class SunthalpyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 del self._pending[key]
             else:
                 values[key] = value
-        values["mode"] = operating_mode(values)
+        values["mode"] = operating_mode(values, self._hot_water)
+        # Without power readings the mode is unknown: keep what we knew.
+        if values["mode"] != MODE_UNKNOWN:
+            self._hot_water = values["mode"] in DHW_MODES
         self._accumulate(now, values)
         return values
 

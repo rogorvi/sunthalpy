@@ -104,8 +104,11 @@ PRESSURE_OK_BAR: Final = 1.05
 # Gap enforced between the minimum and maximum temperature.
 MIN_MAX_SPREAD_C: Final = 0.1
 
-# Return water this far above the heating setpoint means hot water (DHW).
+# Hot water (DHW) starts when the return water is this far above the heating
+# setpoint, and lasts until it falls back below the second, lower limit. Two
+# limits stop a temperature hovering around one from switching the mode.
 DHW_RETURN_OFFSET_C: Final = 5.0
+DHW_RETURN_OFFSET_END_C: Final = 3.0
 
 # Operating modes
 MODE_IDLE: Final = "idle"
