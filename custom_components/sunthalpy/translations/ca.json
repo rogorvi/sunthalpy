@@ -7,15 +7,53 @@
           "username": "Correu electrònic",
           "password": "Contrasenya"
         }
+      },
+      "reauth_confirm": {
+        "title": "Torna a iniciar la sessió",
+        "description": "Introdueix la contrasenya actual de {email}.",
+        "data": {
+          "password": "Contrasenya"
+        }
+      },
+      "reconfigure": {
+        "title": "Canvia la contrasenya",
+        "description": "Introdueix la contrasenya actual de {email}.",
+        "data": {
+          "password": "Contrasenya"
+        }
       }
     },
     "error": {
-      "auth": "El correu o la contrasenya són incorrectes.",
-      "connection": "No es pot contactar amb el servidor de Sunthalpy.",
-      "unknown": "S'ha produït un error desconegut."
+      "auth": "El correu o la contrasenya no són correctes.",
+      "connection": "No es pot connectar amb el servidor de Sunthalpy."
     },
     "abort": {
-      "already_configured": "Aquest compte ja està configurat."
+      "already_configured": "Aquest compte ja està configurat.",
+      "reauth_successful": "S'ha tornat a iniciar la sessió.",
+      "reconfigure_successful": "Contrasenya actualitzada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensors i actualitzacions",
+        "description": "Afegeix els teus sensors. Després tria al tauler quin es mostra, o la mitjana de tots.",
+        "data": {
+          "extra_indoor_temperature": "Sensors addicionals de temperatura interior",
+          "extra_indoor_humidity": "Sensors addicionals d'humitat interior",
+          "extra_outdoor_temperature": "Sensors addicionals de temperatura exterior",
+          "extra_outdoor_humidity": "Sensors d'humitat exterior",
+          "scan_interval": "Interval d'actualització"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "La bomba de calor no té sensor propi d'humitat exterior."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy no ha acceptat el canvi. Torna-ho a provar d'aquí a un moment."
     }
   },
   "entity": {
@@ -26,14 +64,8 @@
       "running": {
         "name": "En funcionament"
       },
-      "ngrok_online": {
-        "name": "Ngrok connectat"
-      },
-      "summer_mode_online": {
-        "name": "Mode estiu en línia"
-      },
-      "winter_mode_online": {
-        "name": "Mode hivern en línia"
+      "low_circuit_pressure": {
+        "name": "Pressió del circuit baixa"
       }
     },
     "number": {
@@ -42,6 +74,23 @@
       },
       "temperature_max": {
         "name": "Temperatura màxima"
+      },
+      "temperature_max_input": {
+        "name": "Temperatura màxima desitjada"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Font de la temperatura interior"
+      },
+      "indoor_humidity_source": {
+        "name": "Font de la humitat interior"
+      },
+      "outdoor_temperature_source": {
+        "name": "Font de la temperatura exterior"
+      },
+      "outdoor_humidity_source": {
+        "name": "Font de la humitat exterior"
       }
     },
     "sensor": {
@@ -55,28 +104,28 @@
         "name": "Temperatura exterior"
       },
       "indoor_supply_temperature": {
-        "name": "Temperatura impulsió interior"
+        "name": "Temperatura d'impulsió interior"
       },
       "indoor_return_temperature": {
-        "name": "Temperatura retorn interior"
+        "name": "Temperatura de retorn interior"
       },
       "outdoor_supply_temperature": {
-        "name": "Temperatura impulsió exterior"
+        "name": "Temperatura d'impulsió exterior"
       },
       "outdoor_return_temperature": {
-        "name": "Temperatura retorn exterior"
+        "name": "Temperatura de retorn exterior"
       },
       "dhw_temperature": {
         "name": "Temperatura ACS"
       },
       "circuit_pressure": {
-        "name": "Pressió circuit"
+        "name": "Pressió del circuit"
       },
       "power_heating": {
-        "name": "Potència calefacció"
+        "name": "Potència de calefacció"
       },
       "power_cooling": {
-        "name": "Potència refrigeració"
+        "name": "Potència de refrigeració"
       },
       "power_electric": {
         "name": "Potència elèctrica"
@@ -91,97 +140,67 @@
         "name": "Consigna ACS"
       },
       "setpoint_heating": {
-        "name": "Consigna calefacció"
+        "name": "Consigna de calefacció"
       },
       "setpoint_cooling": {
-        "name": "Consigna refrigeració"
+        "name": "Consigna de refrigeració"
       },
       "compressor_rpm": {
-        "name": "RPM compressor"
-      },
-      "bus_demand_dhw": {
-        "name": "Bus demanda ACS"
-      },
-      "bus_demand_dg1": {
-        "name": "Bus demanda DG1"
-      },
-      "bus_program": {
-        "name": "Bus programa"
-      },
-      "bus_pump_on": {
-        "name": "Bus bomba de calor ON"
+        "name": "RPM del compressor"
       },
       "indoor_dew_point": {
         "name": "Punt de rosada interior"
       },
+      "indoor_absolute_humidity": {
+        "name": "Humitat absoluta interior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humitat absoluta exterior"
+      },
+      "selected_indoor_temperature": {
+        "name": "Temperatura interior seleccionada"
+      },
+      "selected_indoor_humidity": {
+        "name": "Humitat interior seleccionada"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Temperatura exterior seleccionada"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Humitat exterior seleccionada"
+      },
       "aerothermal_state": {
-        "name": "Estat aerotèrmia",
+        "name": "Estat de l'aerotèrmia",
         "state": {
           "idle": "En repòs",
-          "cooling": "Refrigerant",
-          "heating": "Calefactant",
-          "acs": "ACS",
-          "acs_heating_waiting": "ACS, calefacció en espera",
-          "acs_cooling_waiting": "ACS, refrigeració en espera",
+          "cooling": "Refrigeració",
+          "heating": "Calefacció",
+          "acs": "Aigua calenta",
+          "acs_heating_waiting": "Aigua calenta, calefacció en espera",
+          "acs_cooling_waiting": "Aigua calenta, refrigeració en espera",
           "unknown": "Desconegut"
         }
-      },
-      "thermal_heat_total_daily": {
-        "name": "Energia tèrmica calefacció (avui)"
-      },
-      "thermal_heat_total_total": {
-        "name": "Energia tèrmica calefacció"
-      },
-      "thermal_cool_total_daily": {
-        "name": "Energia tèrmica refrigeració (avui)"
-      },
-      "thermal_cool_total_total": {
-        "name": "Energia tèrmica refrigeració"
-      },
-      "thermal_heat_heating_mode_daily": {
-        "name": "Energia tèrmica per a calefacció (avui)"
       },
       "thermal_heat_heating_mode_total": {
         "name": "Energia tèrmica per a calefacció"
       },
-      "thermal_heat_acs_daily": {
-        "name": "Energia tèrmica per a ACS (avui)"
-      },
       "thermal_heat_acs_total": {
         "name": "Energia tèrmica per a ACS"
-      },
-      "thermal_cool_cooling_mode_daily": {
-        "name": "Energia tèrmica per a refrigeració (avui)"
       },
       "thermal_cool_cooling_mode_total": {
         "name": "Energia tèrmica per a refrigeració"
       },
-      "electric_total_daily": {
-        "name": "Energia elèctrica (avui)"
-      },
       "electric_total_total": {
         "name": "Energia elèctrica"
-      },
-      "electric_heating_daily": {
-        "name": "Energia elèctrica per a calefacció (avui)"
       },
       "electric_heating_total": {
         "name": "Energia elèctrica per a calefacció"
       },
-      "electric_cooling_daily": {
-        "name": "Energia elèctrica per a refrigeració (avui)"
-      },
       "electric_cooling_total": {
         "name": "Energia elèctrica per a refrigeració"
       },
-      "electric_acs_daily": {
-        "name": "Energia elèctrica per a ACS (avui)"
-      },
       "electric_acs_total": {
         "name": "Energia elèctrica per a ACS"
-      },
-      "runtime_daily": {
-        "name": "Temps de funcionament (avui)"
       },
       "runtime_total": {
         "name": "Temps de funcionament"
@@ -193,6 +212,9 @@
       },
       "at_home": {
         "name": "A casa"
+      },
+      "show_explanations": {
+        "name": "Mostra les explicacions"
       }
     }
   }

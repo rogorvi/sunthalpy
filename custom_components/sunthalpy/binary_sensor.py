@@ -1,67 +1,87 @@
-"""Binary sensor platform for the Sunthalpy integration."""
+"""Binary sensors: alarm, running and low circuit pressure."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 
-from .const import is_truthy
-from .data import BINARY_SENSORS
+from .const import ACTIVE_MODES, PRESSURE_LOW_BAR, PRESSURE_OK_BAR
 from .entity import SunthalpyEntity
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-    from .coordinator import SunthalpyDataUpdateCoordinator
-    from .data import SunthalpyBinaryPoint, SunthalpyConfigEntry
+    from .coordinator import SunthalpyConfigEntry
 
 
 async def async_setup_entry(
     hass: HomeAssistant,  # noqa: ARG001
     entry: SunthalpyConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Register every binary sensor for this entry."""
-    coordinator = entry.runtime_data.coordinator
+    """Add the binary sensors."""
+    coordinator = entry.runtime_data
     async_add_entities(
-        SunthalpyBinarySensor(coordinator, point) for point in BINARY_SENSORS
+        [
+            AlarmSensor(coordinator, "alarm"),
+            RunningSensor(coordinator, "running"),
+            LowPressureSensor(coordinator, "low_circuit_pressure"),
+        ]
     )
 
 
-class SunthalpyBinarySensor(SunthalpyEntity, BinarySensorEntity):
-    """Binary sensor backed by a single (bucket, address) value."""
+class AlarmSensor(SunthalpyEntity, BinarySensorEntity):
+    """The heat pump reports a problem."""
 
-    def __init__(
-        self,
-        coordinator: SunthalpyDataUpdateCoordinator,
-        point: SunthalpyBinaryPoint,
-    ) -> None:
-        """Initialise from a descriptor."""
-        super().__init__(coordinator, point.unique_suffix)
-        self._point = point
-        self._attr_translation_key = point.unique_suffix
-        self._attr_device_class = point.device_class
-        self._attr_icon = point.icon
-        self._attr_entity_category = point.entity_category
-        self._attr_entity_registry_enabled_default = point.enabled_by_default
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     @property
     def is_on(self) -> bool | None:
-        """Return ``True`` if the address resolves to a truthy value."""
-        data = self.coordinator.data or {}
-        bucket = data.get("buckets", {}).get(self._point.bucket, {})
-        value = bucket.get(self._point.address)
-        if value is None:
-            return None
-        return is_truthy(value)
+        """Return whether there is an alarm."""
+        return self.coordinator.data.get("alarm")
 
     @property
     def available(self) -> bool:
-        """Mirror the coordinator's availability state."""
-        if not super().available:
-            return False
-        data = self.coordinator.data or {}
-        bucket = data.get("buckets", {}).get(self._point.bucket, {})
-        return bucket.get(self._point.address) is not None
+        """Unavailable when the API does not report it."""
+        return super().available and self.is_on is not None
+
+
+class RunningSensor(SunthalpyEntity, BinarySensorEntity):
+    """The heat pump is working."""
+
+    _attr_device_class = BinarySensorDeviceClass.RUNNING
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether it is heating, cooling or making hot water."""
+        return self.coordinator.data["mode"] in ACTIVE_MODES
+
+
+class LowPressureSensor(SunthalpyEntity, BinarySensorEntity):
+    """The water circuit has lost pressure."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _low = False
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return whether the pressure is too low."""
+        pressure = self.coordinator.data.get("circuit_pressure")
+        if pressure is None:
+            return None
+        limit = PRESSURE_OK_BAR if self._low else PRESSURE_LOW_BAR
+        self._low = pressure < limit
+        return self._low
+
+    @property
+    def available(self) -> bool:
+        """Unavailable when the API does not report the pressure."""
+        return (
+            super().available
+            and self.coordinator.data.get("circuit_pressure") is not None
+        )

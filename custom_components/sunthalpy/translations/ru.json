@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Введите данные вашей учётной записи Sunthalpy.",
+        "data": {
+          "username": "Эл. почта",
+          "password": "Пароль"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Войдите снова",
+        "description": "Введите текущий пароль для {email}.",
+        "data": {
+          "password": "Пароль"
+        }
+      },
+      "reconfigure": {
+        "title": "Изменить пароль",
+        "description": "Введите текущий пароль для {email}.",
+        "data": {
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "auth": "Неверная эл. почта или пароль.",
+      "connection": "Не удаётся связаться с сервером Sunthalpy."
+    },
+    "abort": {
+      "already_configured": "Эта учётная запись уже настроена.",
+      "reauth_successful": "Вход выполнен снова.",
+      "reconfigure_successful": "Пароль обновлён."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Датчики и обновление",
+        "description": "Добавьте свои датчики. Затем на панели выберите, какой показывать, или среднее по всем.",
+        "data": {
+          "extra_indoor_temperature": "Дополнительные датчики температуры в помещении",
+          "extra_indoor_humidity": "Дополнительные датчики влажности в помещении",
+          "extra_outdoor_temperature": "Дополнительные датчики наружной температуры",
+          "extra_outdoor_humidity": "Датчики наружной влажности",
+          "scan_interval": "Интервал обновления"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "У теплового насоса нет собственного датчика наружной влажности."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy не принял изменение. Повторите попытку чуть позже."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Авария"
+      },
+      "running": {
+        "name": "Работает"
+      },
+      "low_circuit_pressure": {
+        "name": "Низкое давление в контуре"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "Минимальная температура"
+      },
+      "temperature_max": {
+        "name": "Максимальная температура"
+      },
+      "temperature_max_input": {
+        "name": "Желаемая максимальная температура"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Источник температуры в помещении"
+      },
+      "indoor_humidity_source": {
+        "name": "Источник влажности в помещении"
+      },
+      "outdoor_temperature_source": {
+        "name": "Источник наружной температуры"
+      },
+      "outdoor_humidity_source": {
+        "name": "Источник наружной влажности"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Температура в помещении"
+      },
+      "indoor_humidity": {
+        "name": "Влажность в помещении"
+      },
+      "outdoor_temperature": {
+        "name": "Наружная температура"
+      },
+      "indoor_supply_temperature": {
+        "name": "Температура подачи внутреннего контура"
+      },
+      "indoor_return_temperature": {
+        "name": "Температура обратки внутреннего контура"
+      },
+      "outdoor_supply_temperature": {
+        "name": "Температура подачи наружного контура"
+      },
+      "outdoor_return_temperature": {
+        "name": "Температура обратки наружного контура"
+      },
+      "dhw_temperature": {
+        "name": "Температура ГВС"
+      },
+      "circuit_pressure": {
+        "name": "Давление в контуре"
+      },
+      "power_heating": {
+        "name": "Мощность отопления"
+      },
+      "power_cooling": {
+        "name": "Мощность охлаждения"
+      },
+      "power_electric": {
+        "name": "Электрическая мощность"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "Уставка ГВС"
+      },
+      "setpoint_heating": {
+        "name": "Уставка отопления"
+      },
+      "setpoint_cooling": {
+        "name": "Уставка охлаждения"
+      },
+      "compressor_rpm": {
+        "name": "Обороты компрессора"
+      },
+      "indoor_dew_point": {
+        "name": "Точка росы в помещении"
+      },
+      "indoor_absolute_humidity": {
+        "name": "Абсолютная влажность в помещении"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Наружная абсолютная влажность"
+      },
+      "selected_indoor_temperature": {
+        "name": "Выбранная температура в помещении"
+      },
+      "selected_indoor_humidity": {
+        "name": "Выбранная влажность в помещении"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Выбранная наружная температура"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Выбранная наружная влажность"
+      },
+      "aerothermal_state": {
+        "name": "Состояние теплового насоса",
+        "state": {
+          "idle": "Простой",
+          "cooling": "Охлаждение",
+          "heating": "Отопление",
+          "acs": "Горячая вода",
+          "acs_heating_waiting": "Горячая вода, отопление ждёт",
+          "acs_cooling_waiting": "Горячая вода, охлаждение ждёт",
+          "unknown": "Неизвестно"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "Тепловая энергия на отопление"
+      },
+      "thermal_heat_acs_total": {
+        "name": "Тепловая энергия на ГВС"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "Тепловая энергия на охлаждение"
+      },
+      "electric_total_total": {
+        "name": "Электроэнергия"
+      },
+      "electric_heating_total": {
+        "name": "Электроэнергия на отопление"
+      },
+      "electric_cooling_total": {
+        "name": "Электроэнергия на охлаждение"
+      },
+      "electric_acs_total": {
+        "name": "Электроэнергия на ГВС"
+      },
+      "runtime_total": {
+        "name": "Время работы"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "Зимний режим"
+      },
+      "at_home": {
+        "name": "Дома"
+      },
+      "show_explanations": {
+        "name": "Показывать пояснения"
+      }
+    }
+  }
+}

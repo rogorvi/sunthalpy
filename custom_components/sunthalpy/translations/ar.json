@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "أدخل بيانات حساب Sunthalpy الخاص بك.",
+        "data": {
+          "username": "البريد الإلكتروني",
+          "password": "كلمة المرور"
+        }
+      },
+      "reauth_confirm": {
+        "title": "سجّل الدخول من جديد",
+        "description": "أدخل كلمة المرور الحالية لـ {email}.",
+        "data": {
+          "password": "كلمة المرور"
+        }
+      },
+      "reconfigure": {
+        "title": "تغيير كلمة المرور",
+        "description": "أدخل كلمة المرور الحالية لـ {email}.",
+        "data": {
+          "password": "كلمة المرور"
+        }
+      }
+    },
+    "error": {
+      "auth": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "connection": "تعذّر الوصول إلى خادم Sunthalpy."
+    },
+    "abort": {
+      "already_configured": "هذا الحساب مُعدّ بالفعل.",
+      "reauth_successful": "تم تسجيل الدخول من جديد.",
+      "reconfigure_successful": "تم تحديث كلمة المرور."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "المستشعرات والتحديثات",
+        "description": "أضف مستشعراتك الخاصة، ثم اختر من لوحة المعلومات أيها يُعرض، أو متوسطها جميعاً.",
+        "data": {
+          "extra_indoor_temperature": "مستشعرات إضافية لدرجة الحرارة الداخلية",
+          "extra_indoor_humidity": "مستشعرات إضافية للرطوبة الداخلية",
+          "extra_outdoor_temperature": "مستشعرات إضافية لدرجة الحرارة الخارجية",
+          "extra_outdoor_humidity": "مستشعرات الرطوبة الخارجية",
+          "scan_interval": "فترة التحديث"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "لا تحتوي المضخة الحرارية على مستشعر خاص للرطوبة الخارجية."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "لم يقبل Sunthalpy التغيير. حاول مرة أخرى بعد قليل."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "إنذار"
+      },
+      "running": {
+        "name": "قيد التشغيل"
+      },
+      "low_circuit_pressure": {
+        "name": "ضغط الدارة منخفض"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "درجة الحرارة الدنيا"
+      },
+      "temperature_max": {
+        "name": "درجة الحرارة القصوى"
+      },
+      "temperature_max_input": {
+        "name": "درجة الحرارة القصوى المطلوبة"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "مصدر درجة الحرارة الداخلية"
+      },
+      "indoor_humidity_source": {
+        "name": "مصدر الرطوبة الداخلية"
+      },
+      "outdoor_temperature_source": {
+        "name": "مصدر درجة الحرارة الخارجية"
+      },
+      "outdoor_humidity_source": {
+        "name": "مصدر الرطوبة الخارجية"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "درجة الحرارة الداخلية"
+      },
+      "indoor_humidity": {
+        "name": "الرطوبة الداخلية"
+      },
+      "outdoor_temperature": {
+        "name": "درجة الحرارة الخارجية"
+      },
+      "indoor_supply_temperature": {
+        "name": "حرارة التغذية الداخلية"
+      },
+      "indoor_return_temperature": {
+        "name": "حرارة الرجوع الداخلية"
+      },
+      "outdoor_supply_temperature": {
+        "name": "حرارة التغذية الخارجية"
+      },
+      "outdoor_return_temperature": {
+        "name": "حرارة الرجوع الخارجية"
+      },
+      "dhw_temperature": {
+        "name": "حرارة الماء الساخن المنزلي"
+      },
+      "circuit_pressure": {
+        "name": "ضغط الدارة"
+      },
+      "power_heating": {
+        "name": "قدرة التدفئة"
+      },
+      "power_cooling": {
+        "name": "قدرة التبريد"
+      },
+      "power_electric": {
+        "name": "القدرة الكهربائية"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "ضبط الماء الساخن"
+      },
+      "setpoint_heating": {
+        "name": "ضبط التدفئة"
+      },
+      "setpoint_cooling": {
+        "name": "ضبط التبريد"
+      },
+      "compressor_rpm": {
+        "name": "سرعة الضاغط"
+      },
+      "indoor_dew_point": {
+        "name": "نقطة الندى الداخلية"
+      },
+      "indoor_absolute_humidity": {
+        "name": "الرطوبة المطلقة الداخلية"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "الرطوبة المطلقة الخارجية"
+      },
+      "selected_indoor_temperature": {
+        "name": "درجة الحرارة الداخلية المختارة"
+      },
+      "selected_indoor_humidity": {
+        "name": "الرطوبة الداخلية المختارة"
+      },
+      "selected_outdoor_temperature": {
+        "name": "درجة الحرارة الخارجية المختارة"
+      },
+      "selected_outdoor_humidity": {
+        "name": "الرطوبة الخارجية المختارة"
+      },
+      "aerothermal_state": {
+        "name": "حالة المضخة الحرارية",
+        "state": {
+          "idle": "خامل",
+          "cooling": "تبريد",
+          "heating": "تدفئة",
+          "acs": "ماء ساخن",
+          "acs_heating_waiting": "ماء ساخن، التدفئة بالانتظار",
+          "acs_cooling_waiting": "ماء ساخن، التبريد بالانتظار",
+          "unknown": "غير معروف"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "الطاقة الحرارية للتدفئة"
+      },
+      "thermal_heat_acs_total": {
+        "name": "الطاقة الحرارية للماء الساخن"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "الطاقة الحرارية للتبريد"
+      },
+      "electric_total_total": {
+        "name": "الطاقة الكهربائية"
+      },
+      "electric_heating_total": {
+        "name": "الكهرباء المستهلكة للتدفئة"
+      },
+      "electric_cooling_total": {
+        "name": "الكهرباء المستهلكة للتبريد"
+      },
+      "electric_acs_total": {
+        "name": "الكهرباء المستهلكة للماء الساخن"
+      },
+      "runtime_total": {
+        "name": "مدة التشغيل"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "وضع الشتاء"
+      },
+      "at_home": {
+        "name": "في المنزل"
+      },
+      "show_explanations": {
+        "name": "عرض الشروحات"
+      }
+    }
+  }
+}
