@@ -7,6 +7,8 @@
 //     extra_controls:        # optional: your own entities under "Controls"
 //       - input_select.ventilador
 
+import { fill, loadTexts } from "./sunthalpy-i18n.js";
+
 const PLATFORM = "sunthalpy";
 const SETUP_PATH = "/config/integrations/integration/sunthalpy";
 
@@ -120,17 +122,15 @@ const bars = (title, rows, period, days) =>
     hide_legend: present(rows).length === 1,
   });
 
-const today = (entity, name, columns = 6) =>
+const today = (entity, name) =>
   entity && {
     type: "statistic",
     entity,
     name,
     stat_type: "change",
     period: { calendar: { period: "day" } },
-    grid_options: { columns, rows: 2 },
+    grid_options: { columns: 6, rows: 2 },
   };
-
-const HIDE_HELP = " Tap the **?** at the top to hide these explanations.";
 
 // Explanations follow the "Show explanations" switch.
 const explainer = (ids) => (content) =>
@@ -155,32 +155,18 @@ const helpBadge = (ids) =>
     tap_action: { action: "toggle" },
   };
 
-// One sentence about what the heat pump is doing right now.
-const statusText = (ids) => {
-  const mode = ids.aerothermal_state;
-  if (!mode) return null;
-  const value = (entity) => (entity ? `states('${entity}')|float(0)` : "0");
-  return markdown(`{% set mode = states('${mode}') %}
-## {{ state_translated('${mode}') }}
-{% if mode == 'cooling' %}Removing **{{ ${value(ids.power_cooling)}|round(1) }} kW** of heat using {{ ${value(ids.power_electric)}|round(2) }} kW of electricity (EER {{ ${value(ids.eer)}|round(1) }}).
-{% elif mode in ['heating', 'acs', 'acs_heating_waiting', 'acs_cooling_waiting'] %}Delivering **{{ ${value(ids.power_heating)}|round(1) }} kW** of heat using {{ ${value(ids.power_electric)}|round(2) }} kW of electricity (COP {{ ${value(ids.cop)}|round(1) }}).
-{% elif mode == 'idle' %}The compressor is resting.
-{% else %}No data from Sunthalpy.
-{% endif %}`);
-};
-
-const drierOutside = (ids) => {
+const drierOutside = (ids, t) => {
   const inside = ids.indoor_absolute_humidity;
   const outside = ids.outdoor_absolute_humidity;
   if (!inside || !outside) return null;
   return markdown(`{% set i = states('${inside}')|float(none) %}{% set o = states('${outside}')|float(none) %}
-{% if i is not none and o is not none %}{% if o < i %}<ha-icon icon="mdi:window-open-variant"></ha-icon> Outdoor air is **drier**: airing the house lowers indoor humidity.{% else %}<ha-icon icon="mdi:window-closed-variant"></ha-icon> Outdoor air is **more humid**: airing the house raises indoor humidity.{% endif %}{% endif %}`);
+{% if i is not none and o is not none %}{% if o < i %}<ha-icon icon="mdi:window-open-variant"></ha-icon> ${t.air_drier}{% else %}<ha-icon icon="mdi:window-closed-variant"></ha-icon> ${t.air_humid}{% endif %}{% endif %}`);
 };
 
-function overview(ids, config, help, deviceId) {
+function overview(ids, config, help, deviceId, t) {
   const own = config.extra_controls || [];
   const now = section([
-    heading("Now", [
+    heading(undefined, [
       entry(ids.aerothermal_state, undefined, {
         type: "entity",
         show_icon: true,
@@ -195,7 +181,7 @@ function overview(ids, config, help, deviceId) {
       helpBadge(ids),
     ]),
     when(
-      tile(ids.circuit_pressure, "Low circuit pressure", {
+      tile(ids.circuit_pressure, t.low_circuit_pressure, {
         color: "red",
         icon: "mdi:gauge-low",
         grid_options: { columns: 12 },
@@ -203,39 +189,30 @@ function overview(ids, config, help, deviceId) {
       ids.low_circuit_pressure,
       "on",
     ),
-    statusText(ids),
-    heading("Controls"),
-    tile(ids.at_home, "At home", toggle),
-    tile(ids.winter_mode, "Winter mode", toggle),
+    tile(ids.at_home, t.at_home, toggle),
+    tile(ids.winter_mode, t.winter_mode, toggle),
     // Minimum and maximum side by side.
-    tile(ids.temperature_min, "Minimum", { ...stepper, grid_options: { columns: 6 } }),
-    tile(ids.temperature_max_input, "Maximum", { ...stepper, grid_options: { columns: 6 } }),
+    tile(ids.temperature_min, t.minimum, { ...stepper, grid_options: { columns: 6 } }),
+    tile(ids.temperature_max_input, t.maximum, { ...stepper, grid_options: { columns: 6 } }),
     own.length ? list(undefined, own) : null,
-    help(
-      "**Maximum** is the temperature you want; changing it sends it to the heat pump. An automation can then change only the value *sent*, for example to store surplus solar energy, and your choice is kept. The history graph shows the sent value, which is also **Maximum temperature** under *Configuration* on the " +
-        `[Sunthalpy device page](/config/devices/device/${deviceId}).`,
-    ),
+    help(fill(t.maximum_help, { link: `[${t.device_page}](/config/devices/device/${deviceId})` })),
   ]);
 
   const conditions = section([
-    heading("Conditions"),
-    tile(ids.indoor_absolute_humidity, "Indoor moisture"),
-    tile(ids.outdoor_absolute_humidity, "Outdoor moisture"),
-    tile(ids.indoor_dew_point, "Dew point"),
-    tile(ids.dhw_temperature, "Hot water tank"),
-    when(tile(ids.indoor_supply_temperature, "Cooling supply"), ids.winter_mode, "off"),
-    drierOutside(ids),
-    help(
-      "The **dew point** is the temperature at which the indoor air condenses: a cooling floor should stay above it. **Moisture** (grams of water per m³ of air) can be compared between inside and outside." + HIDE_HELP,
-    ),
+    tile(ids.indoor_absolute_humidity, t.indoor_moisture),
+    tile(ids.outdoor_absolute_humidity, t.outdoor_moisture),
+    tile(ids.indoor_dew_point, t.dew_point),
+    tile(ids.dhw_temperature, t.hot_water_tank),
+    when(tile(ids.indoor_supply_temperature, t.cooling_supply), ids.winter_mode, "off"),
+    drierOutside(ids, t),
+    help(`${t.conditions_help} ${t.hide_help}`),
   ]);
 
   const recent = section(
     [
-      heading("History"),
       {
         type: "custom:sunthalpy-history-card",
-        title: "Comfort and efficiency",
+        title: t.comfort_title,
         entities: {
           indoor: ids.selected_indoor_temperature,
           outdoor: ids.selected_outdoor_temperature,
@@ -247,15 +224,13 @@ function overview(ids, config, help, deviceId) {
           mode: ids.aerothermal_state,
         },
       },
-      help(
-        "Coloured areas show the efficiency while the heat pump works; touch the graph to read the values. Tap a name below it to hide or show it.",
-      ),
+      help(t.history_help),
     ],
     { column_span: 2 },
   );
 
   return {
-    title: "Overview",
+    title: t.overview,
     path: "overview",
     icon: "mdi:home-thermometer",
     type: "sections",
@@ -265,11 +240,11 @@ function overview(ids, config, help, deviceId) {
 }
 
 // Heat delivered divided by electricity used.
-const efficiency = (ids) => {
+const efficiency = (ids, t) => {
   const rows = [
-    ["Heating COP", ids.thermal_heat_heating_mode_total, ids.electric_heating_total, COLORS.heating],
-    ["Hot water COP", ids.thermal_heat_acs_total, ids.electric_acs_total, COLORS.dhw],
-    ["Cooling EER", ids.thermal_cool_cooling_mode_total, ids.electric_cooling_total, COLORS.cooling],
+    [t.heating_cop, ids.thermal_heat_heating_mode_total, ids.electric_heating_total, COLORS.heating],
+    [t.hot_water_cop, ids.thermal_heat_acs_total, ids.electric_acs_total, COLORS.dhw],
+    [t.cooling_eer, ids.thermal_cool_cooling_mode_total, ids.electric_cooling_total, COLORS.cooling],
   ]
     .filter(([, delivered, used]) => delivered && used)
     .map(([name, delivered, used, color]) => ({
@@ -279,121 +254,118 @@ const efficiency = (ids) => {
       color: `var(--${color}-color)`,
     }));
   return rows.length
-    ? { type: "custom:sunthalpy-efficiency-card", title: "Average efficiency", rows }
+    ? { type: "custom:sunthalpy-efficiency-card", title: t.efficiency_title, rows }
     : null;
 };
 
-function energy(ids, help) {
+function energy(ids, help, t) {
   const electric = [
-    entry(ids.electric_heating_total, "Heating", { color: COLORS.heating }),
-    entry(ids.electric_cooling_total, "Cooling", { color: COLORS.cooling }),
-    entry(ids.electric_acs_total, "Hot water", { color: COLORS.dhw }),
+    entry(ids.electric_heating_total, t.heating, { color: COLORS.heating }),
+    entry(ids.electric_cooling_total, t.cooling, { color: COLORS.cooling }),
+    entry(ids.electric_acs_total, t.hot_water, { color: COLORS.dhw }),
   ];
   const thermal = [
-    entry(ids.thermal_heat_heating_mode_total, "Heating", { color: COLORS.heating }),
-    entry(ids.thermal_cool_cooling_mode_total, "Cooling", { color: COLORS.cooling }),
-    entry(ids.thermal_heat_acs_total, "Hot water", { color: COLORS.dhw }),
+    entry(ids.thermal_heat_heating_mode_total, t.heating, { color: COLORS.heating }),
+    entry(ids.thermal_cool_cooling_mode_total, t.cooling, { color: COLORS.cooling }),
+    entry(ids.thermal_heat_acs_total, t.hot_water, { color: COLORS.dhw }),
   ];
-  const running = [entry(ids.runtime_total, "Running", { color: COLORS.total })];
+  const running = [entry(ids.runtime_total, t.running, { color: COLORS.total })];
   // The same three graphs for both periods, side by side.
-  const graphs = (period, days, every) => [
-    bars(`Electricity used per ${every}`, electric, period, days),
-    bars(`Energy delivered per ${every}`, thermal, period, days),
-    bars(`Hours running per ${every}`, running, period, days),
+  const graphs = (period, days) => [
+    bars(t[`electricity_per_${period}`], electric, period, days),
+    bars(t[`delivered_per_${period}`], thermal, period, days),
+    bars(t[`hours_per_${period}`], running, period, days),
   ];
   const day = [
-    today(ids.electric_total_total, "Electricity", 12),
-    today(ids.thermal_heat_heating_mode_total, "Heating"),
-    today(ids.thermal_cool_cooling_mode_total, "Cooling"),
-    today(ids.thermal_heat_acs_total, "Hot water"),
-    today(ids.runtime_total, "Running"),
+    today(ids.electric_total_total, t.electricity),
+    today(ids.runtime_total, t.running),
+    today(ids.thermal_heat_heating_mode_total, t.heating),
+    today(ids.electric_heating_total, t.heating_electricity),
+    today(ids.thermal_cool_cooling_mode_total, t.cooling),
+    today(ids.electric_cooling_total, t.cooling_electricity),
+    today(ids.thermal_heat_acs_total, t.hot_water),
+    today(ids.electric_acs_total, t.hot_water_electricity),
   ];
   return {
-    title: "Energy",
+    title: t.energy,
     path: "energy",
     icon: "mdi:lightning-bolt",
     type: "sections",
     max_columns: 2,
     sections: [
-      section([heading("Today", [helpBadge(ids)]), ...day]),
-      section([heading("Efficiency"), efficiency(ids)]),
+      section([heading(t.today, [helpBadge(ids)]), ...day]),
+      section([heading(t.efficiency), efficiency(ids, t)]),
       section([
-        heading("Last 30 days"),
-        ...graphs("day", 30, "day"),
-        help(
-          "Energy is worked out from the power readings of each update, so it is an estimate. Add **Electric energy** to the [Energy dashboard](/config/energy) to see it with the rest of your home." +
-            HIDE_HELP,
-        ),
+        heading(t.last_30_days),
+        ...graphs("day", 30),
+        help(`${fill(t.energy_help, { link: `[${t.energy_dashboard}](/config/energy)` })} ${t.hide_help}`),
       ]),
-      section([heading("Long term"), ...graphs("month", 365, "month")]),
+      section([heading(t.long_term), ...graphs("month", 365)]),
     ],
   };
 }
 
-function details(ids, help) {
-  const rows = (pairs) => pairs.map(([key, name]) => entry(ids[key], name));
+function details(ids, help, t) {
+  const rows = (pairs) => pairs.map(([key, name]) => entry(ids[key], t[name]));
   return {
-    title: "Details",
+    title: t.details,
     path: "details",
     icon: "mdi:format-list-bulleted",
     type: "sections",
     max_columns: 3,
     sections: [
       section([
-        heading("Heat pump", [helpBadge(ids)]),
-        list("State", rows([
-          ["aerothermal_state", "Mode"],
-          ["running", "Running"],
-          ["alarm", "Alarm"],
-          ["compressor_rpm", "Compressor"],
-          ["circuit_pressure", "Circuit pressure"],
-          ["low_circuit_pressure", "Low pressure"],
+        heading(t.heat_pump, [helpBadge(ids)]),
+        list(t.state, rows([
+          ["aerothermal_state", "mode"],
+          ["running", "running"],
+          ["alarm", "alarm"],
+          ["compressor_rpm", "compressor"],
+          ["circuit_pressure", "circuit_pressure"],
+          ["low_circuit_pressure", "low_pressure"],
         ])),
-        help(
-          "**Low pressure** turns on when the water circuit drops below 1.0 bar. Use it in an automation to get a notification." +
-            HIDE_HELP,
-        ),
-        list("Setpoints", rows([
-          ["setpoint_heating", "Heating"],
-          ["setpoint_cooling", "Cooling"],
-          ["setpoint_dhw", "Hot water"],
+        help(`${t.low_pressure_help} ${t.hide_help}`),
+        list(t.setpoints, rows([
+          ["setpoint_heating", "heating"],
+          ["setpoint_cooling", "cooling"],
+          ["setpoint_dhw", "hot_water"],
         ])),
       ]),
       section([
-        heading("Temperatures"),
-        list("Water circuits", rows([
-          ["indoor_supply_temperature", "Indoor supply"],
-          ["indoor_return_temperature", "Indoor return"],
-          ["outdoor_supply_temperature", "Outdoor supply"],
-          ["outdoor_return_temperature", "Outdoor return"],
-          ["dhw_temperature", "Hot water tank"],
+        heading(t.temperatures),
+        list(t.water_circuits, rows([
+          ["indoor_supply_temperature", "indoor_supply"],
+          ["indoor_return_temperature", "indoor_return"],
+          ["outdoor_supply_temperature", "outdoor_supply"],
+          ["outdoor_return_temperature", "outdoor_return"],
+          ["dhw_temperature", "hot_water_tank"],
         ])),
-        list("Heat pump sensors", rows([
-          ["indoor_temperature", "Indoor"],
-          ["indoor_humidity", "Indoor humidity"],
-          ["outdoor_temperature", "Outdoor"],
+        list(t.heat_pump_sensors, rows([
+          ["indoor_temperature", "indoor"],
+          ["indoor_humidity", "indoor_humidity"],
+          ["outdoor_temperature", "outdoor"],
         ])),
       ]),
       section([
-        heading("Power"),
-        list("Now", rows([
-          ["power_electric", "Electricity"],
-          ["power_heating", "Heating"],
-          ["power_cooling", "Cooling"],
-          ["cop", "COP"],
-          ["eer", "EER"],
+        heading(t.power),
+        list(t.now, rows([
+          ["power_electric", "electricity"],
+          ["power_heating", "heating"],
+          ["power_cooling", "cooling"],
+          ["cop", "cop"],
+          ["eer", "eer"],
         ])),
-        list("Since installation", rows([
-          ["electric_total_total", "Electricity"],
-          ["runtime_total", "Time running"],
+        list(t.since_installation, rows([
+          ["electric_total_total", "electricity"],
+          ["runtime_total", "time_running"],
         ])),
       ]),
       section(
         [
-          heading("Maintenance"),
+          heading(t.maintenance),
           ids.circuit_pressure && {
             type: "custom:sunthalpy-pressure-card",
-            title: "Operation and circuit pressure",
+            title: t.operation_title,
             entities: {
               mode: ids.aerothermal_state,
               pressure: ids.circuit_pressure,
@@ -402,9 +374,7 @@ function details(ids, help) {
               cooling: ids.thermal_cool_cooling_mode_total,
             },
           },
-          help(
-            "The colours show what the heat pump was doing and the dashed line is the 1.0 bar limit. Up to 1 week the times are exact; for longer periods each hour or day is split by the energy delivered for each use.",
-          ),
+          help(t.operation_help),
         ],
         { column_span: 3 },
       ),
@@ -412,7 +382,7 @@ function details(ids, help) {
   };
 }
 
-function sensors(hass, ids, help) {
+function sensors(hass, ids, help, t) {
   const graph = (title, quantity, builtin) => {
     const selected = ids[`selected_${quantity}`];
     const extras = hass.states[selected]?.attributes.extra_sensors || [];
@@ -420,39 +390,34 @@ function sensors(hass, ids, help) {
       entry(ids[builtin], "Sunthalpy"),
       ...extras,
       // Only worth a line of its own when there is something to choose.
-      extras.length ? entry(selected, "Shown") : null,
+      extras.length ? entry(selected, t.shown) : null,
     ]);
   };
-  const selects = list("Shown on the dashboard", [
-    entry(ids.indoor_temperature_source, "Indoor temperature"),
-    entry(ids.indoor_humidity_source, "Indoor humidity"),
-    entry(ids.outdoor_temperature_source, "Outdoor temperature"),
-    entry(ids.outdoor_humidity_source, "Outdoor humidity"),
+  const selects = list(t.shown_on_dashboard, [
+    entry(ids.indoor_temperature_source, t.indoor_temperature),
+    entry(ids.indoor_humidity_source, t.indoor_humidity),
+    entry(ids.outdoor_temperature_source, t.outdoor_temperature),
+    entry(ids.outdoor_humidity_source, t.outdoor_humidity),
   ]);
   return {
-    title: "Sensors",
+    title: t.sensors,
     path: "sensors",
     icon: "mdi:thermometer-lines",
     type: "sections",
     max_columns: 2,
     sections: [
       section([
-        heading("Your sensors", [helpBadge(ids)]),
+        heading(t.your_sensors, [helpBadge(ids)]),
         selects,
-        markdown(
-          `[Add or remove sensors](${SETUP_PATH}) with the **Configure** button of the integration, then reload this page.`,
-        ),
-        help(
-          "Pick one sensor or **Average of all**. The choice also sets the dew point and the moisture values." +
-            HIDE_HELP,
-        ),
+        markdown(fill(t.manage_sensors, { link: `[${t.add_remove_sensors}](${SETUP_PATH})` })),
+        help(`${t.sensors_help} ${t.hide_help}`),
       ]),
       section([
-        heading("Last 48 hours"),
-        graph("Indoor temperature", "indoor_temperature", "indoor_temperature"),
-        graph("Indoor humidity", "indoor_humidity", "indoor_humidity"),
-        graph("Outdoor temperature", "outdoor_temperature", "outdoor_temperature"),
-        graph("Outdoor humidity", "outdoor_humidity"),
+        heading(t.last_48_hours),
+        graph(t.indoor_temperature, "indoor_temperature", "indoor_temperature"),
+        graph(t.indoor_humidity, "indoor_humidity", "indoor_humidity"),
+        graph(t.outdoor_temperature, "outdoor_temperature", "outdoor_temperature"),
+        graph(t.outdoor_humidity, "outdoor_humidity"),
       ]),
     ],
   };
@@ -463,13 +428,14 @@ class SunthalpyDashboard extends HTMLElement {
 
   static async generate(config, hass) {
     const { ids, deviceId } = collect(hass, config.device_id);
+    const t = await loadTexts(hass.locale?.language || hass.language);
     if (!Object.keys(ids).length) {
       return {
         title: "Sunthalpy",
         views: [
           {
             title: "Sunthalpy",
-            cards: [markdown(`Set up the [Sunthalpy integration](${SETUP_PATH}) first.`)],
+            cards: [markdown(fill(t.setup_first, { link: `[${t.integration}](${SETUP_PATH})` }))],
           },
         ],
       };
@@ -478,10 +444,10 @@ class SunthalpyDashboard extends HTMLElement {
     return {
       title: "Sunthalpy",
       views: [
-        overview(ids, config, help, deviceId),
-        energy(ids, help),
-        details(ids, help),
-        sensors(hass, ids, help),
+        overview(ids, config, help, deviceId, t),
+        energy(ids, help, t),
+        details(ids, help, t),
+        sensors(hass, ids, help, t),
       ],
     };
   }

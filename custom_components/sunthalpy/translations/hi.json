@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "अपने Sunthalpy खाते की लॉगिन जानकारी दर्ज करें।",
+        "data": {
+          "username": "ईमेल",
+          "password": "पासवर्ड"
+        }
+      },
+      "reauth_confirm": {
+        "title": "फिर से साइन इन करें",
+        "description": "{email} का मौजूदा पासवर्ड दर्ज करें।",
+        "data": {
+          "password": "पासवर्ड"
+        }
+      },
+      "reconfigure": {
+        "title": "पासवर्ड बदलें",
+        "description": "{email} का मौजूदा पासवर्ड दर्ज करें।",
+        "data": {
+          "password": "पासवर्ड"
+        }
+      }
+    },
+    "error": {
+      "auth": "ईमेल या पासवर्ड गलत है।",
+      "connection": "Sunthalpy सर्वर से संपर्क नहीं हो पा रहा है।"
+    },
+    "abort": {
+      "already_configured": "यह खाता पहले से कॉन्फ़िगर है।",
+      "reauth_successful": "फिर से साइन इन हो गया।",
+      "reconfigure_successful": "पासवर्ड अपडेट हो गया।"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "सेंसर और अपडेट",
+        "description": "अपने सेंसर जोड़ें। फिर डैशबोर्ड पर चुनें कि कौन-सा दिखे, या सभी का औसत।",
+        "data": {
+          "extra_indoor_temperature": "अतिरिक्त अंदरूनी तापमान सेंसर",
+          "extra_indoor_humidity": "अतिरिक्त अंदरूनी आर्द्रता सेंसर",
+          "extra_outdoor_temperature": "अतिरिक्त बाहरी तापमान सेंसर",
+          "extra_outdoor_humidity": "बाहरी आर्द्रता सेंसर",
+          "scan_interval": "अपडेट अंतराल"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "हीट पंप में अपना बाहरी आर्द्रता सेंसर नहीं है।"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy ने बदलाव स्वीकार नहीं किया। थोड़ी देर में फिर कोशिश करें।"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "अलार्म"
+      },
+      "running": {
+        "name": "चालू"
+      },
+      "low_circuit_pressure": {
+        "name": "सर्किट का दबाव कम"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "न्यूनतम तापमान"
+      },
+      "temperature_max": {
+        "name": "अधिकतम तापमान"
+      },
+      "temperature_max_input": {
+        "name": "वांछित अधिकतम तापमान"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "अंदरूनी तापमान का स्रोत"
+      },
+      "indoor_humidity_source": {
+        "name": "अंदरूनी आर्द्रता का स्रोत"
+      },
+      "outdoor_temperature_source": {
+        "name": "बाहरी तापमान का स्रोत"
+      },
+      "outdoor_humidity_source": {
+        "name": "बाहरी आर्द्रता का स्रोत"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "अंदरूनी तापमान"
+      },
+      "indoor_humidity": {
+        "name": "अंदरूनी आर्द्रता"
+      },
+      "outdoor_temperature": {
+        "name": "बाहरी तापमान"
+      },
+      "indoor_supply_temperature": {
+        "name": "अंदरूनी सप्लाई तापमान"
+      },
+      "indoor_return_temperature": {
+        "name": "अंदरूनी रिटर्न तापमान"
+      },
+      "outdoor_supply_temperature": {
+        "name": "बाहरी सप्लाई तापमान"
+      },
+      "outdoor_return_temperature": {
+        "name": "बाहरी रिटर्न तापमान"
+      },
+      "dhw_temperature": {
+        "name": "घरेलू गर्म पानी का तापमान"
+      },
+      "circuit_pressure": {
+        "name": "सर्किट का दबाव"
+      },
+      "power_heating": {
+        "name": "हीटिंग पावर"
+      },
+      "power_cooling": {
+        "name": "कूलिंग पावर"
+      },
+      "power_electric": {
+        "name": "बिजली की खपत (पावर)"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "गर्म पानी का सेटपॉइंट"
+      },
+      "setpoint_heating": {
+        "name": "हीटिंग सेटपॉइंट"
+      },
+      "setpoint_cooling": {
+        "name": "कूलिंग सेटपॉइंट"
+      },
+      "compressor_rpm": {
+        "name": "कंप्रेसर RPM"
+      },
+      "indoor_dew_point": {
+        "name": "अंदरूनी ओसांक"
+      },
+      "indoor_absolute_humidity": {
+        "name": "अंदरूनी निरपेक्ष आर्द्रता"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "बाहरी निरपेक्ष आर्द्रता"
+      },
+      "selected_indoor_temperature": {
+        "name": "चुना गया अंदरूनी तापमान"
+      },
+      "selected_indoor_humidity": {
+        "name": "चुनी गई अंदरूनी आर्द्रता"
+      },
+      "selected_outdoor_temperature": {
+        "name": "चुना गया बाहरी तापमान"
+      },
+      "selected_outdoor_humidity": {
+        "name": "चुनी गई बाहरी आर्द्रता"
+      },
+      "aerothermal_state": {
+        "name": "हीट पंप की स्थिति",
+        "state": {
+          "idle": "निष्क्रिय",
+          "cooling": "कूलिंग",
+          "heating": "हीटिंग",
+          "acs": "गर्म पानी",
+          "acs_heating_waiting": "गर्म पानी, हीटिंग प्रतीक्षा में",
+          "acs_cooling_waiting": "गर्म पानी, कूलिंग प्रतीक्षा में",
+          "unknown": "अज्ञात"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "हीटिंग के लिए तापीय ऊर्जा"
+      },
+      "thermal_heat_acs_total": {
+        "name": "गर्म पानी के लिए तापीय ऊर्जा"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "कूलिंग के लिए तापीय ऊर्जा"
+      },
+      "electric_total_total": {
+        "name": "विद्युत ऊर्जा"
+      },
+      "electric_heating_total": {
+        "name": "हीटिंग के लिए विद्युत ऊर्जा"
+      },
+      "electric_cooling_total": {
+        "name": "कूलिंग के लिए विद्युत ऊर्जा"
+      },
+      "electric_acs_total": {
+        "name": "गर्म पानी के लिए विद्युत ऊर्जा"
+      },
+      "runtime_total": {
+        "name": "चलने का समय"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "सर्दी मोड"
+      },
+      "at_home": {
+        "name": "घर पर"
+      },
+      "show_explanations": {
+        "name": "व्याख्याएँ दिखाएँ"
+      }
+    }
+  }
+}

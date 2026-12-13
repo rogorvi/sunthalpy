@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Sunthalpy アカウントの認証情報を入力してください。",
+        "data": {
+          "username": "メールアドレス",
+          "password": "パスワード"
+        }
+      },
+      "reauth_confirm": {
+        "title": "再ログイン",
+        "description": "{email} の現在のパスワードを入力してください。",
+        "data": {
+          "password": "パスワード"
+        }
+      },
+      "reconfigure": {
+        "title": "パスワードの変更",
+        "description": "{email} の現在のパスワードを入力してください。",
+        "data": {
+          "password": "パスワード"
+        }
+      }
+    },
+    "error": {
+      "auth": "メールアドレスまたはパスワードが正しくありません。",
+      "connection": "Sunthalpy サーバーに接続できません。"
+    },
+    "abort": {
+      "already_configured": "このアカウントはすでに設定されています。",
+      "reauth_successful": "再ログインしました。",
+      "reconfigure_successful": "パスワードを更新しました。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "センサーと更新",
+        "description": "独自のセンサーを追加できます。ダッシュボードで表示するセンサー、または全センサーの平均を選びます。",
+        "data": {
+          "extra_indoor_temperature": "追加の室内温度センサー",
+          "extra_indoor_humidity": "追加の室内湿度センサー",
+          "extra_outdoor_temperature": "追加の屋外温度センサー",
+          "extra_outdoor_humidity": "屋外湿度センサー",
+          "scan_interval": "更新間隔"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "ヒートポンプには屋外湿度センサーがありません。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy が変更を受け付けませんでした。少し待ってからやり直してください。"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "警報"
+      },
+      "running": {
+        "name": "運転中"
+      },
+      "low_circuit_pressure": {
+        "name": "回路圧力の低下"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "最低温度"
+      },
+      "temperature_max": {
+        "name": "最高温度"
+      },
+      "temperature_max_input": {
+        "name": "最高温度の設定値"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "室内温度のソース"
+      },
+      "indoor_humidity_source": {
+        "name": "室内湿度のソース"
+      },
+      "outdoor_temperature_source": {
+        "name": "屋外温度のソース"
+      },
+      "outdoor_humidity_source": {
+        "name": "屋外湿度のソース"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "室内温度"
+      },
+      "indoor_humidity": {
+        "name": "室内湿度"
+      },
+      "outdoor_temperature": {
+        "name": "屋外温度"
+      },
+      "indoor_supply_temperature": {
+        "name": "室内側往き温度"
+      },
+      "indoor_return_temperature": {
+        "name": "室内側戻り温度"
+      },
+      "outdoor_supply_temperature": {
+        "name": "室外側往き温度"
+      },
+      "outdoor_return_temperature": {
+        "name": "室外側戻り温度"
+      },
+      "dhw_temperature": {
+        "name": "給湯温度"
+      },
+      "circuit_pressure": {
+        "name": "回路圧力"
+      },
+      "power_heating": {
+        "name": "暖房能力"
+      },
+      "power_cooling": {
+        "name": "冷房能力"
+      },
+      "power_electric": {
+        "name": "消費電力"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "給湯の設定温度"
+      },
+      "setpoint_heating": {
+        "name": "暖房の設定温度"
+      },
+      "setpoint_cooling": {
+        "name": "冷房の設定温度"
+      },
+      "compressor_rpm": {
+        "name": "コンプレッサー回転数"
+      },
+      "indoor_dew_point": {
+        "name": "室内の露点"
+      },
+      "indoor_absolute_humidity": {
+        "name": "室内の絶対湿度"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "屋外の絶対湿度"
+      },
+      "selected_indoor_temperature": {
+        "name": "選択中の室内温度"
+      },
+      "selected_indoor_humidity": {
+        "name": "選択中の室内湿度"
+      },
+      "selected_outdoor_temperature": {
+        "name": "選択中の屋外温度"
+      },
+      "selected_outdoor_humidity": {
+        "name": "選択中の屋外湿度"
+      },
+      "aerothermal_state": {
+        "name": "ヒートポンプの状態",
+        "state": {
+          "idle": "待機中",
+          "cooling": "冷房",
+          "heating": "暖房",
+          "acs": "給湯",
+          "acs_heating_waiting": "給湯中（暖房待機）",
+          "acs_cooling_waiting": "給湯中（冷房待機）",
+          "unknown": "不明"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "暖房の熱エネルギー"
+      },
+      "thermal_heat_acs_total": {
+        "name": "給湯の熱エネルギー"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "冷房の熱エネルギー"
+      },
+      "electric_total_total": {
+        "name": "電力量"
+      },
+      "electric_heating_total": {
+        "name": "暖房の電力量"
+      },
+      "electric_cooling_total": {
+        "name": "冷房の電力量"
+      },
+      "electric_acs_total": {
+        "name": "給湯の電力量"
+      },
+      "runtime_total": {
+        "name": "運転時間"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "冬モード"
+      },
+      "at_home": {
+        "name": "在宅"
+      },
+      "show_explanations": {
+        "name": "説明を表示"
+      }
+    }
+  }
+}

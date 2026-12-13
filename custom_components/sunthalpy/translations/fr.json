@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Saisissez les identifiants de votre compte Sunthalpy.",
+        "data": {
+          "username": "E-mail",
+          "password": "Mot de passe"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Se reconnecter",
+        "description": "Saisissez le mot de passe actuel de {email}.",
+        "data": {
+          "password": "Mot de passe"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier le mot de passe",
+        "description": "Saisissez le mot de passe actuel de {email}.",
+        "data": {
+          "password": "Mot de passe"
+        }
+      }
+    },
+    "error": {
+      "auth": "L'e-mail ou le mot de passe est incorrect.",
+      "connection": "Impossible de joindre le serveur Sunthalpy."
+    },
+    "abort": {
+      "already_configured": "Ce compte est déjà configuré.",
+      "reauth_successful": "Reconnexion réussie.",
+      "reconfigure_successful": "Mot de passe mis à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Capteurs et mises à jour",
+        "description": "Ajoutez vos propres capteurs. Vous choisissez ensuite sur le tableau de bord celui à afficher, ou la moyenne de tous.",
+        "data": {
+          "extra_indoor_temperature": "Capteurs de température intérieure supplémentaires",
+          "extra_indoor_humidity": "Capteurs d'humidité intérieure supplémentaires",
+          "extra_outdoor_temperature": "Capteurs de température extérieure supplémentaires",
+          "extra_outdoor_humidity": "Capteurs d'humidité extérieure",
+          "scan_interval": "Intervalle de mise à jour"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "La pompe à chaleur n'a pas son propre capteur d'humidité extérieure."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy n'a pas accepté la modification. Réessayez dans un instant."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarme"
+      },
+      "running": {
+        "name": "En marche"
+      },
+      "low_circuit_pressure": {
+        "name": "Pression du circuit basse"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "Température minimale"
+      },
+      "temperature_max": {
+        "name": "Température maximale"
+      },
+      "temperature_max_input": {
+        "name": "Température maximale souhaitée"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Source de la température intérieure"
+      },
+      "indoor_humidity_source": {
+        "name": "Source de l'humidité intérieure"
+      },
+      "outdoor_temperature_source": {
+        "name": "Source de la température extérieure"
+      },
+      "outdoor_humidity_source": {
+        "name": "Source de l'humidité extérieure"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Température intérieure"
+      },
+      "indoor_humidity": {
+        "name": "Humidité intérieure"
+      },
+      "outdoor_temperature": {
+        "name": "Température extérieure"
+      },
+      "indoor_supply_temperature": {
+        "name": "Température de départ intérieur"
+      },
+      "indoor_return_temperature": {
+        "name": "Température de retour intérieur"
+      },
+      "outdoor_supply_temperature": {
+        "name": "Température de départ extérieur"
+      },
+      "outdoor_return_temperature": {
+        "name": "Température de retour extérieur"
+      },
+      "dhw_temperature": {
+        "name": "Température ECS"
+      },
+      "circuit_pressure": {
+        "name": "Pression du circuit"
+      },
+      "power_heating": {
+        "name": "Puissance de chauffage"
+      },
+      "power_cooling": {
+        "name": "Puissance de rafraîchissement"
+      },
+      "power_electric": {
+        "name": "Puissance électrique"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "Consigne ECS"
+      },
+      "setpoint_heating": {
+        "name": "Consigne de chauffage"
+      },
+      "setpoint_cooling": {
+        "name": "Consigne de rafraîchissement"
+      },
+      "compressor_rpm": {
+        "name": "Régime du compresseur"
+      },
+      "indoor_dew_point": {
+        "name": "Point de rosée intérieur"
+      },
+      "indoor_absolute_humidity": {
+        "name": "Humidité absolue intérieure"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humidité absolue extérieure"
+      },
+      "selected_indoor_temperature": {
+        "name": "Température intérieure sélectionnée"
+      },
+      "selected_indoor_humidity": {
+        "name": "Humidité intérieure sélectionnée"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Température extérieure sélectionnée"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Humidité extérieure sélectionnée"
+      },
+      "aerothermal_state": {
+        "name": "État de la pompe à chaleur",
+        "state": {
+          "idle": "Au repos",
+          "cooling": "Rafraîchissement",
+          "heating": "Chauffage",
+          "acs": "Eau chaude",
+          "acs_heating_waiting": "Eau chaude, chauffage en attente",
+          "acs_cooling_waiting": "Eau chaude, rafraîchissement en attente",
+          "unknown": "Inconnu"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "Énergie thermique pour le chauffage"
+      },
+      "thermal_heat_acs_total": {
+        "name": "Énergie thermique pour l'ECS"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "Énergie thermique pour le rafraîchissement"
+      },
+      "electric_total_total": {
+        "name": "Énergie électrique"
+      },
+      "electric_heating_total": {
+        "name": "Énergie électrique pour le chauffage"
+      },
+      "electric_cooling_total": {
+        "name": "Énergie électrique pour le rafraîchissement"
+      },
+      "electric_acs_total": {
+        "name": "Énergie électrique pour l'ECS"
+      },
+      "runtime_total": {
+        "name": "Durée de fonctionnement"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "Mode hiver"
+      },
+      "at_home": {
+        "name": "À la maison"
+      },
+      "show_explanations": {
+        "name": "Afficher les explications"
+      }
+    }
+  }
+}

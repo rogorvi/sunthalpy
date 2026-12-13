@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introdueix les credencials del teu compte de Sunthalpy.",
+        "data": {
+          "username": "Correu electrònic",
+          "password": "Contrasenya"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Torna a iniciar la sessió",
+        "description": "Introdueix la contrasenya actual de {email}.",
+        "data": {
+          "password": "Contrasenya"
+        }
+      },
+      "reconfigure": {
+        "title": "Canvia la contrasenya",
+        "description": "Introdueix la contrasenya actual de {email}.",
+        "data": {
+          "password": "Contrasenya"
+        }
+      }
+    },
+    "error": {
+      "auth": "El correu o la contrasenya no són correctes.",
+      "connection": "No es pot connectar amb el servidor de Sunthalpy."
+    },
+    "abort": {
+      "already_configured": "Aquest compte ja està configurat.",
+      "reauth_successful": "S'ha tornat a iniciar la sessió.",
+      "reconfigure_successful": "Contrasenya actualitzada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensors i actualitzacions",
+        "description": "Afegeix els teus sensors. Després tria al tauler quin es mostra, o la mitjana de tots.",
+        "data": {
+          "extra_indoor_temperature": "Sensors addicionals de temperatura interior",
+          "extra_indoor_humidity": "Sensors addicionals d'humitat interior",
+          "extra_outdoor_temperature": "Sensors addicionals de temperatura exterior",
+          "extra_outdoor_humidity": "Sensors d'humitat exterior",
+          "scan_interval": "Interval d'actualització"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "La bomba de calor no té sensor propi d'humitat exterior."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy no ha acceptat el canvi. Torna-ho a provar d'aquí a un moment."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarma"
+      },
+      "running": {
+        "name": "En funcionament"
+      },
+      "low_circuit_pressure": {
+        "name": "Pressió del circuit baixa"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "Temperatura mínima"
+      },
+      "temperature_max": {
+        "name": "Temperatura màxima"
+      },
+      "temperature_max_input": {
+        "name": "Temperatura màxima desitjada"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Font de la temperatura interior"
+      },
+      "indoor_humidity_source": {
+        "name": "Font de la humitat interior"
+      },
+      "outdoor_temperature_source": {
+        "name": "Font de la temperatura exterior"
+      },
+      "outdoor_humidity_source": {
+        "name": "Font de la humitat exterior"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Temperatura interior"
+      },
+      "indoor_humidity": {
+        "name": "Humitat interior"
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "indoor_supply_temperature": {
+        "name": "Temperatura d'impulsió interior"
+      },
+      "indoor_return_temperature": {
+        "name": "Temperatura de retorn interior"
+      },
+      "outdoor_supply_temperature": {
+        "name": "Temperatura d'impulsió exterior"
+      },
+      "outdoor_return_temperature": {
+        "name": "Temperatura de retorn exterior"
+      },
+      "dhw_temperature": {
+        "name": "Temperatura ACS"
+      },
+      "circuit_pressure": {
+        "name": "Pressió del circuit"
+      },
+      "power_heating": {
+        "name": "Potència de calefacció"
+      },
+      "power_cooling": {
+        "name": "Potència de refrigeració"
+      },
+      "power_electric": {
+        "name": "Potència elèctrica"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "Consigna ACS"
+      },
+      "setpoint_heating": {
+        "name": "Consigna de calefacció"
+      },
+      "setpoint_cooling": {
+        "name": "Consigna de refrigeració"
+      },
+      "compressor_rpm": {
+        "name": "RPM del compressor"
+      },
+      "indoor_dew_point": {
+        "name": "Punt de rosada interior"
+      },
+      "indoor_absolute_humidity": {
+        "name": "Humitat absoluta interior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humitat absoluta exterior"
+      },
+      "selected_indoor_temperature": {
+        "name": "Temperatura interior seleccionada"
+      },
+      "selected_indoor_humidity": {
+        "name": "Humitat interior seleccionada"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Temperatura exterior seleccionada"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Humitat exterior seleccionada"
+      },
+      "aerothermal_state": {
+        "name": "Estat de l'aerotèrmia",
+        "state": {
+          "idle": "En repòs",
+          "cooling": "Refrigeració",
+          "heating": "Calefacció",
+          "acs": "Aigua calenta",
+          "acs_heating_waiting": "Aigua calenta, calefacció en espera",
+          "acs_cooling_waiting": "Aigua calenta, refrigeració en espera",
+          "unknown": "Desconegut"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "Energia tèrmica per a calefacció"
+      },
+      "thermal_heat_acs_total": {
+        "name": "Energia tèrmica per a ACS"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "Energia tèrmica per a refrigeració"
+      },
+      "electric_total_total": {
+        "name": "Energia elèctrica"
+      },
+      "electric_heating_total": {
+        "name": "Energia elèctrica per a calefacció"
+      },
+      "electric_cooling_total": {
+        "name": "Energia elèctrica per a refrigeració"
+      },
+      "electric_acs_total": {
+        "name": "Energia elèctrica per a ACS"
+      },
+      "runtime_total": {
+        "name": "Temps de funcionament"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "Mode hivern"
+      },
+      "at_home": {
+        "name": "A casa"
+      },
+      "show_explanations": {
+        "name": "Mostra les explicacions"
+      }
+    }
+  }
+}

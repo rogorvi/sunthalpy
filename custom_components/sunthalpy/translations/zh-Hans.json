@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "请输入您的 Sunthalpy 账户凭据。",
+        "data": {
+          "username": "电子邮箱",
+          "password": "密码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新登录",
+        "description": "请输入 {email} 的当前密码。",
+        "data": {
+          "password": "密码"
+        }
+      },
+      "reconfigure": {
+        "title": "更改密码",
+        "description": "请输入 {email} 的当前密码。",
+        "data": {
+          "password": "密码"
+        }
+      }
+    },
+    "error": {
+      "auth": "邮箱或密码错误。",
+      "connection": "无法连接到 Sunthalpy 服务器。"
+    },
+    "abort": {
+      "already_configured": "此账户已配置。",
+      "reauth_successful": "已重新登录。",
+      "reconfigure_successful": "密码已更新。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "传感器与更新",
+        "description": "添加您自己的传感器，然后在仪表盘上选择显示哪一个，或显示全部的平均值。",
+        "data": {
+          "extra_indoor_temperature": "额外的室内温度传感器",
+          "extra_indoor_humidity": "额外的室内湿度传感器",
+          "extra_outdoor_temperature": "额外的室外温度传感器",
+          "extra_outdoor_humidity": "室外湿度传感器",
+          "scan_interval": "更新间隔"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "热泵本身没有室外湿度传感器。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy 未接受此更改，请稍后重试。"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "报警"
+      },
+      "running": {
+        "name": "运行中"
+      },
+      "low_circuit_pressure": {
+        "name": "回路压力低"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "最低温度"
+      },
+      "temperature_max": {
+        "name": "最高温度"
+      },
+      "temperature_max_input": {
+        "name": "期望最高温度"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "室内温度来源"
+      },
+      "indoor_humidity_source": {
+        "name": "室内湿度来源"
+      },
+      "outdoor_temperature_source": {
+        "name": "室外温度来源"
+      },
+      "outdoor_humidity_source": {
+        "name": "室外湿度来源"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "室内温度"
+      },
+      "indoor_humidity": {
+        "name": "室内湿度"
+      },
+      "outdoor_temperature": {
+        "name": "室外温度"
+      },
+      "indoor_supply_temperature": {
+        "name": "室内侧供水温度"
+      },
+      "indoor_return_temperature": {
+        "name": "室内侧回水温度"
+      },
+      "outdoor_supply_temperature": {
+        "name": "室外侧供水温度"
+      },
+      "outdoor_return_temperature": {
+        "name": "室外侧回水温度"
+      },
+      "dhw_temperature": {
+        "name": "生活热水温度"
+      },
+      "circuit_pressure": {
+        "name": "回路压力"
+      },
+      "power_heating": {
+        "name": "制热功率"
+      },
+      "power_cooling": {
+        "name": "制冷功率"
+      },
+      "power_electric": {
+        "name": "电功率"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "生活热水设定值"
+      },
+      "setpoint_heating": {
+        "name": "制热设定值"
+      },
+      "setpoint_cooling": {
+        "name": "制冷设定值"
+      },
+      "compressor_rpm": {
+        "name": "压缩机转速"
+      },
+      "indoor_dew_point": {
+        "name": "室内露点"
+      },
+      "indoor_absolute_humidity": {
+        "name": "室内绝对湿度"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "室外绝对湿度"
+      },
+      "selected_indoor_temperature": {
+        "name": "所选室内温度"
+      },
+      "selected_indoor_humidity": {
+        "name": "所选室内湿度"
+      },
+      "selected_outdoor_temperature": {
+        "name": "所选室外温度"
+      },
+      "selected_outdoor_humidity": {
+        "name": "所选室外湿度"
+      },
+      "aerothermal_state": {
+        "name": "热泵状态",
+        "state": {
+          "idle": "待机",
+          "cooling": "制冷",
+          "heating": "制热",
+          "acs": "热水",
+          "acs_heating_waiting": "制热水（制热等待中）",
+          "acs_cooling_waiting": "制热水（制冷等待中）",
+          "unknown": "未知"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "制热热能"
+      },
+      "thermal_heat_acs_total": {
+        "name": "生活热水热能"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "制冷热能"
+      },
+      "electric_total_total": {
+        "name": "电能"
+      },
+      "electric_heating_total": {
+        "name": "制热用电量"
+      },
+      "electric_cooling_total": {
+        "name": "制冷用电量"
+      },
+      "electric_acs_total": {
+        "name": "生活热水用电量"
+      },
+      "runtime_total": {
+        "name": "运行时间"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "冬季模式"
+      },
+      "at_home": {
+        "name": "在家"
+      },
+      "show_explanations": {
+        "name": "显示说明"
+      }
+    }
+  }
+}

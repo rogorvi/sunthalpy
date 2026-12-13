@@ -20,9 +20,11 @@ from .const import (
     FRONTEND_URL,
     OBSOLETE,
     PLATFORMS,
+    TEXTS_URL,
     VERSION,
 )
 from .coordinator import SunthalpyCoordinator, storage
+from .texts import TEXTS_DIR
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -41,7 +43,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa:
     """Serve and load the dashboard."""
     folder = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_URL, str(folder), cache_headers=False)]
+        [
+            StaticPathConfig(FRONTEND_URL, str(folder), cache_headers=False),
+            StaticPathConfig(TEXTS_URL, str(TEXTS_DIR), cache_headers=False),
+        ]
     )
     for name in FRONTEND_SCRIPTS:
         # The address changes with the file, so browsers never keep an old copy.

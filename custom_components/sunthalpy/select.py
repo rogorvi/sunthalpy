@@ -10,14 +10,13 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, QUANTITIES, SOURCE_AVERAGE, SOURCE_SUNTHALPY
 from .entity import SunthalpyEntity
+from .texts import load_texts
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from .coordinator import SunthalpyConfigEntry, SunthalpyCoordinator
-
-LABELS = {SOURCE_SUNTHALPY: "Sunthalpy", SOURCE_AVERAGE: "Average of all"}
 
 
 async def async_setup_entry(
@@ -37,16 +36,21 @@ async def async_setup_entry(
         ):
             registry.async_remove(entity_id)
 
-    async_add_entities(SourceSelect(coordinator, q) for q in wanted)
+    # Options cannot be translated per user, so they follow the server language.
+    texts = await hass.async_add_executor_job(load_texts, hass.config.language)
+    fixed = {SOURCE_SUNTHALPY: "Sunthalpy", SOURCE_AVERAGE: texts["average_of_all"]}
+    async_add_entities(SourceSelect(coordinator, q, fixed) for q in wanted)
 
 
-def _labels(coordinator: SunthalpyCoordinator, quantity: str) -> dict[str, str]:
+def _labels(
+    coordinator: SunthalpyCoordinator, quantity: str, fixed: dict[str, str]
+) -> dict[str, str]:
     """Name every choice after its sensor: ``{source: label}``."""
     hass = coordinator.hass
     registry = er.async_get(hass)
     labels: dict[str, str] = {}
     for source in [*coordinator.sources(quantity), SOURCE_AVERAGE]:
-        label = LABELS.get(source)
+        label = fixed.get(source)
         if label is None:
             # The registry knows the name even before the sensor has a state,
             # so the label stays the same across restarts.
@@ -68,11 +72,16 @@ class SourceSelect(SunthalpyEntity, SelectEntity):
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, coordinator: SunthalpyCoordinator, quantity: str) -> None:
+    def __init__(
+        self,
+        coordinator: SunthalpyCoordinator,
+        quantity: str,
+        fixed: dict[str, str],
+    ) -> None:
         """Initialise for one quantity."""
         super().__init__(coordinator, f"{quantity}_source")
         self._quantity = quantity
-        self._labels = _labels(coordinator, quantity)
+        self._labels = _labels(coordinator, quantity, fixed)
         self._attr_options = list(self._labels.values())
 
     @property

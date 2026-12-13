@@ -22,6 +22,8 @@ PLATFORMS: Final = [
 
 FRONTEND_URL: Final = "/sunthalpy_static"
 FRONTEND_SCRIPTS: Final = ("sunthalpy-cards.js", "sunthalpy-strategy.js")
+# Texts of the dashboard, one file per language in the i18n folder.
+TEXTS_URL: Final = "/sunthalpy_i18n"
 
 # Options
 CONF_SCAN_INTERVAL: Final = "scan_interval"

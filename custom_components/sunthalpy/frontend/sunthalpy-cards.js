@@ -1,12 +1,16 @@
 // Cards of the Sunthalpy dashboard. Plain SVG, no external libraries.
 
+import { fill, loadTexts } from "./sunthalpy-i18n.js";
+
 const DHW_MODES = ["acs", "acs_heating_waiting", "acs_cooling_waiting"];
 const REFRESH_MS = 60000;
 const HOUR_MS = 3600000;
+// [hours, text key]
 const RANGES = [
-  [12, "12 h"],
-  [36, "36 h"],
-  [72, "3 days"],
+  [4, "hours_4"],
+  [12, "hours_12"],
+  [25, "day_short"], // a day and an hour, to compare with yesterday
+  [72, "days_3"],
 ];
 
 // The theme colours of heating, hot water and cooling, as on the Energy view.
@@ -17,15 +21,37 @@ const COOLING = "var(--blue-color, #2196f3)";
 // [light, dark] colours; lines avoid the hues of the efficiency areas.
 // axis: "t" = °C, "h" = %, "e" = efficiency (no labels, values in the tooltip)
 const SERIES = [
-  { key: "indoor", label: "Indoor", axis: "t", color: ["#6a3fb5", "#a98cf0"], width: 2.5 },
-  { key: "outdoor", label: "Outdoor", axis: "t", color: ["#00897b", "#26a69a"], width: 2.5 },
-  { key: "max", label: "Maximum (sent)", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "7 4" },
-  { key: "min", label: "Minimum", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "2 3" },
-  { key: "humidity", label: "Humidity", axis: "h", color: ["#a1662f", "#c8955f"], width: 1.5 },
-  { key: "cop", label: "COP heating", axis: "e", color: [HEATING, HEATING], area: true },
-  { key: "cop_dhw", label: "COP hot water", axis: "e", color: [DHW, DHW], area: true },
-  { key: "eer", label: "EER cooling", axis: "e", color: [COOLING, COOLING], area: true },
+  { key: "indoor", label: "indoor", axis: "t", color: ["#6a3fb5", "#a98cf0"], width: 2.5 },
+  { key: "outdoor", label: "outdoor", axis: "t", color: ["#00897b", "#26a69a"], width: 2.5 },
+  { key: "max", label: "maximum_sent", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "7 4" },
+  { key: "min", label: "minimum", axis: "t", color: ["#5f6368", "#bdc1c6"], width: 1.5, dash: "2 3" },
+  { key: "humidity", label: "humidity", axis: "h", color: ["#a1662f", "#c8955f"], width: 1.5 },
+  { key: "cop", label: "cop_heating", axis: "e", color: [HEATING, HEATING], area: true },
+  { key: "cop_dhw", label: "cop_hot_water", axis: "e", color: [DHW, DHW], area: true },
+  { key: "eer", label: "eer_cooling", axis: "e", color: [COOLING, COOLING], area: true },
 ];
+
+const languageOf = (hass) => hass.locale?.language || hass.language || "en";
+
+// True once the texts of the card are there; until then it renders nothing.
+function hasTexts(card, hass) {
+  if (card._t) return true;
+  card._loading ||= loadTexts(languageOf(hass)).then(
+    (texts) => {
+      card._t = texts;
+      card.hass = card._hass;
+    },
+    () => (card._loading = null),
+  );
+  return false;
+}
+
+// A number with the decimal separator of the user's language.
+const decimals = (value, digits, hass) =>
+  value.toLocaleString(languageOf(hass), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+// Always a 24-hour clock, whatever the language.
+const CLOCK = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 const numeric = (state) => {
@@ -85,7 +111,7 @@ function stepPath(points, x, y, start, end, y0) {
 
 class SunthalpyHistoryCard extends HTMLElement {
   _ranges = RANGES;
-  _defaultHours = 36;
+  _defaultHours = 25;
   _storageKey = "sunthalpy-hidden";
 
   setConfig(config) {
@@ -105,6 +131,7 @@ class SunthalpyHistoryCard extends HTMLElement {
   set hass(hass) {
     const darkBefore = this._hass?.themes?.darkMode;
     this._hass = hass;
+    if (!hasTexts(this, hass)) return;
     if (!this.shadowRoot) this._build();
     if (Date.now() - this._fetched > this._refresh()) this._fetch();
     else if (darkBefore !== hass.themes?.darkMode) this._render();
@@ -140,16 +167,17 @@ class SunthalpyHistoryCard extends HTMLElement {
         .title { font-size: var(--ha-card-header-font-size, 20px); }
         button { font: inherit; color: var(--primary-text-color); background: none; cursor: pointer;
           border: 1px solid var(--divider-color); border-radius: 16px; padding: 4px 10px; }
+        .ranges { display: flex; flex-wrap: wrap; gap: 8px; }
         .ranges button[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color);
           color: var(--text-primary-color); }
         .plot { position: relative; margin-top: 8px; touch-action: pan-y; }
-        svg { display: block; width: 100%; overflow: visible; }
+        svg { display: block; width: 100%; overflow: visible; direction: ltr; }
         svg text { fill: var(--secondary-text-color); font-size: 11px; }
         .grid { stroke: var(--divider-color); stroke-width: 1; }
         .tip { position: absolute; top: 4px; display: none; pointer-events: none; white-space: nowrap;
           background: var(--card-background-color); border: 1px solid var(--divider-color);
           border-radius: 8px; padding: 6px 10px; font-size: 12px; z-index: 1; }
-        .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .legend button { display: flex; align-items: center; gap: 6px; font-size: 12px; }
         .legend button[aria-pressed="false"] { opacity: 0.45; }
         i { width: 14px; height: 0; border-top: 3px solid; display: inline-block; }
@@ -161,9 +189,9 @@ class SunthalpyHistoryCard extends HTMLElement {
         <div class="legend"></div>
       </ha-card>`;
     const ranges = this.shadowRoot.querySelector(".ranges");
-    for (const [hours, label] of this._ranges) {
+    for (const [hours, key] of this._ranges) {
       const button = document.createElement("button");
-      button.textContent = label;
+      button.textContent = this._t[key];
       button.dataset.hours = hours;
       button.addEventListener("click", () => {
         this._hours = hours;
@@ -188,7 +216,7 @@ class SunthalpyHistoryCard extends HTMLElement {
       data = await this._load(start, end);
     } catch (error) {
       this.shadowRoot.querySelector(".chart").innerHTML =
-        `<div class="empty">History is not available: ${error.message}</div>`;
+        `<div class="empty">${fill(this._t.history_error, { error: error.message })}</div>`;
       return;
     }
     if (hours !== this._hours) return; // another range was picked meanwhile
@@ -226,7 +254,7 @@ class SunthalpyHistoryCard extends HTMLElement {
   _render() {
     if (!this.shadowRoot) return;
     const root = this.shadowRoot;
-    root.querySelector(".title").textContent = this._config.title || "History";
+    root.querySelector(".title").textContent = this._config.title || this._t.history;
     for (const button of root.querySelectorAll(".ranges button")) {
       button.setAttribute("aria-pressed", Number(button.dataset.hours) === this._hours);
     }
@@ -262,7 +290,7 @@ class SunthalpyHistoryCard extends HTMLElement {
   }
 
   _label() {
-    return "Temperature, humidity and efficiency over time";
+    return this._t.history_label;
   }
 
   _draw(data, shown, dark, { width, left, right, top, bottom, start, end, x }) {
@@ -330,7 +358,7 @@ class SunthalpyHistoryCard extends HTMLElement {
         if (mark.getHours() % every) continue;
         svg += text(
           mark,
-          mark.getHours() ? mark.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : day(mark),
+          mark.getHours() ? mark.toLocaleTimeString(locale, { ...CLOCK }) : day(mark),
         );
       }
       return svg;
@@ -338,17 +366,8 @@ class SunthalpyHistoryCard extends HTMLElement {
 
     mark.setHours(0);
     mark.setDate(mark.getDate() + 1);
-    if (this._hours <= 720) {
-      const every = Math.ceil(this._hours / 24 / Math.max(1, Math.floor(room / 60)));
-      for (; mark.getTime() < end; mark.setDate(mark.getDate() + every)) svg += text(mark, day(mark));
-      return svg;
-    }
-
-    const every = Math.ceil(this._hours / 730 / Math.max(1, Math.floor(room / 45)));
-    if (mark.getDate() > 1) mark.setMonth(mark.getMonth() + 1, 1);
-    for (; mark.getTime() < end; mark.setMonth(mark.getMonth() + every)) {
-      svg += text(mark, mark.toLocaleDateString(locale, { month: "short" }));
-    }
+    const every = Math.ceil(this._hours / 24 / Math.max(1, Math.floor(room / 60)));
+    for (; mark.getTime() < end; mark.setDate(mark.getDate() + every)) svg += text(mark, day(mark));
     return svg;
   }
 
@@ -359,7 +378,7 @@ class SunthalpyHistoryCard extends HTMLElement {
         const button = document.createElement("button");
         const on = !this._hidden.has(s.key);
         button.setAttribute("aria-pressed", on);
-        button.innerHTML = `<i style="border-color:${s.color[dark]};${s.dash ? "border-top-style:dashed" : ""}"></i>${s.label}`;
+        button.innerHTML = `<i style="border-color:${s.color[dark]};${s.dash ? "border-top-style:dashed" : ""}"></i>${this._t[s.label]}`;
         button.addEventListener("click", () => {
           if (on) this._hidden.add(s.key);
           else this._hidden.delete(s.key);
@@ -409,34 +428,30 @@ class SunthalpyHistoryCard extends HTMLElement {
         .map((s) => [s, at(this._data[s.key], time)?.[1]])
         // Idle efficiency (zero) is noise in the tooltip.
         .filter(([s, value]) => value !== null && value !== undefined && !(s.area && !value))
-        .map(([s, value]) => `<div>${s.label}: <b>${+value.toFixed(1)}${unit[s.axis]}</b></div>`)
+        .map(([s, value]) => `<div>${this._t[s.label]}: <b>${decimals(value, 1, this._hass)}${unit[s.axis]}</b></div>`)
     );
   }
 
   _when(time) {
     return new Date(time).toLocaleString(this._hass.locale?.language, {
       weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
+      ...CLOCK,
     });
   }
 }
 
 const PRESSURE_RANGES = [
-  [24, "1 day"],
-  [72, "3 days"],
-  [168, "1 week"],
-  [720, "1 month"],
-  [2160, "3 months"],
-  [4320, "6 months"],
-  [8760, "1 year"],
+  [8, "hours_8"],
+  [24, "day_1"],
+  [72, "days_3"],
+  [168, "week_1"],
 ];
 
 const PRESSURE_SERIES = [
-  { key: "heating", label: "Heating", color: [HEATING, HEATING] },
-  { key: "dhw", label: "Hot water", color: [DHW, DHW] },
-  { key: "cooling", label: "Cooling", color: [COOLING, COOLING] },
-  { key: "pressure", label: "Circuit pressure", color: ["#212121", "#f1f1f1"] },
+  { key: "heating", label: "heating", color: [HEATING, HEATING] },
+  { key: "dhw", label: "hot_water", color: [DHW, DHW] },
+  { key: "cooling", label: "cooling", color: [COOLING, COOLING] },
+  { key: "pressure", label: "circuit_pressure", color: ["#212121", "#f1f1f1"] },
 ];
 
 const useOf = (mode) => {
@@ -445,90 +460,35 @@ const useOf = (mode) => {
 };
 
 // What the heat pump did, as coloured background, with the circuit pressure.
-// Up to a week it is read from history (exact times). Longer ranges use the
-// long-term statistics, which Home Assistant never purges: each hour or day is
-// split according to the energy delivered for each use.
+// Read from history, which Home Assistant keeps for 10 days by default.
 class SunthalpyPressureCard extends SunthalpyHistoryCard {
   _ranges = PRESSURE_RANGES;
   _defaultHours = 72;
   _storageKey = "sunthalpy-hidden-pressure";
-
-  _exact() {
-    return this._hours <= 168;
-  }
-
-  _refresh() {
-    return this._exact() ? REFRESH_MS : 5 * REFRESH_MS;
-  }
 
   _available() {
     return PRESSURE_SERIES;
   }
 
   _label() {
-    return "Operating mode and circuit pressure over time";
+    return this._t.operation_label;
   }
 
-  _load(start, end) {
-    return this._exact() ? this._loadHistory(start, end) : this._loadStatistics(start, end);
-  }
-
-  async _loadHistory(start, end) {
+  async _load(start, end) {
     const read = await this._history(start, end, ["mode", "pressure"]);
     const modes = read("mode", (state) => state);
     const bands = [];
     modes.forEach(([time, mode], index) => {
       const key = useOf(mode);
-      if (key) bands.push({ key, from: Math.max(time, start), to: modes[index + 1]?.[0] ?? end, low: 0, high: 1 });
+      if (key) bands.push({ key, from: Math.max(time, start), to: modes[index + 1]?.[0] ?? end });
     });
     return { bands, pressure: read("pressure") };
-  }
-
-  async _loadStatistics(start, end) {
-    const entities = this._config.entities;
-    const uses = ["heating", "dhw", "cooling"].filter((key) => entities[key]);
-    const statistics = await this._hass.callWS({
-      type: "recorder/statistics_during_period",
-      start_time: new Date(start).toISOString(),
-      end_time: new Date(end).toISOString(),
-      statistic_ids: [entities.pressure, ...uses.map((key) => entities[key])].filter(Boolean),
-      period: this._hours <= 720 ? "hour" : "day",
-      types: ["mean", "min", "max", "change"],
-    });
-
-    const buckets = new Map();
-    for (const key of uses) {
-      for (const point of statistics[entities[key]] || []) {
-        if (!(point.change > 0)) continue;
-        const bucket = buckets.get(point.start) || { to: point.end, energy: [] };
-        bucket.energy.push([key, point.change]);
-        buckets.set(point.start, bucket);
-      }
-    }
-    const bands = [];
-    for (const [from, { to, energy }] of buckets) {
-      const total = energy.reduce((sum, [, kwh]) => sum + kwh, 0);
-      let low = 0;
-      for (const [key, kwh] of energy) {
-        bands.push({ key, from, to, low, high: low + kwh / total, kwh });
-        low += kwh / total;
-      }
-    }
-
-    const pressure = [];
-    const points = statistics[entities.pressure] || [];
-    points.forEach((point, index) => {
-      pressure.push([point.start, point.mean, point.min, point.max]);
-      // A gap where statistics are missing.
-      if (points[index + 1]?.start !== point.end) pressure.push([point.end, null]);
-    });
-    return { bands, pressure };
   }
 
   _draw(data, shown, dark, { width, left, right, top, bottom, start, end, x }) {
     const visible = new Set(shown.map((s) => s.key));
     const limit = this._config.limit ?? 1;
-    const values = data.pressure.flatMap(([, value, min, max]) => [value, min, max]).filter((v) => v != null);
+    const values = data.pressure.map(([, value]) => value).filter((v) => v !== null);
     const low = Math.floor((Math.min(limit, ...values) - 0.2) * 2) / 2;
     let high = Math.ceil((Math.max(limit + 0.8, ...values) + 0.2) * 2) / 2;
     const step = Math.ceil((high - low) / 2) / 2; // whole half bars
@@ -540,10 +500,8 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
       if (!visible.has(band.key) || band.to <= start) continue;
       const color = PRESSURE_SERIES.find((s) => s.key === band.key).color[dark];
       const from = x(Math.max(band.from, start));
-      const base = bottom - band.low * (bottom - top);
-      const height = (band.high - band.low) * (bottom - top);
-      svg += `<rect x="${from.toFixed(1)}" y="${(base - height).toFixed(1)}"
-        width="${Math.max(x(Math.min(band.to, end)) - from, 0.5).toFixed(1)}" height="${height.toFixed(1)}"
+      svg += `<rect x="${from.toFixed(1)}" y="${top}"
+        width="${Math.max(x(Math.min(band.to, end)) - from, 0.5).toFixed(1)}" height="${bottom - top}"
         style="fill:${color}" fill-opacity="${dark ? 0.55 : 0.4}"/>`;
     }
     for (let i = 0; i <= 4; i++) {
@@ -557,14 +515,6 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
 
     if (visible.has("pressure")) {
       const color = PRESSURE_SERIES.find((s) => s.key === "pressure").color[dark];
-      // Lowest to highest of each hour or day, so that a short drop still shows.
-      data.pressure.forEach(([time, , min, max], index) => {
-        const next = data.pressure[index + 1]?.[0] ?? end;
-        if (min == null) return;
-        svg += `<rect x="${x(Math.max(time, start)).toFixed(1)}" y="${y(max).toFixed(1)}"
-          width="${Math.max(x(next) - x(Math.max(time, start)), 0.5).toFixed(1)}" height="${(y(min) - y(max)).toFixed(1)}"
-          style="fill:${color}" fill-opacity="0.25"/>`;
-      });
       svg += `<path d="${stepPath(data.pressure, x, y, start, end)}" fill="none" stroke-width="2"
         stroke-linejoin="round" style="stroke:${color}"/>`;
     }
@@ -572,31 +522,15 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
   }
 
   _rows(time) {
-    const shown = new Map(this._shown.map((s) => [s.key, s.label]));
+    const shown = new Map(this._shown.map((s) => [s.key, this._t[s.label]]));
     const rows = this._data.bands
       .filter((band) => shown.has(band.key) && band.from <= time && time < band.to)
-      .map((band) =>
-        band.kwh === undefined
-          ? `<div><b>${shown.get(band.key)}</b></div>`
-          : `<div>${shown.get(band.key)}: <b>${band.kwh.toFixed(1)} kWh</b></div>`,
-      );
-    const point = at(this._data.pressure, time);
-    if (shown.has("pressure") && point?.[1] != null) {
-      const [, value, min] = point;
-      const lowest = min == null ? "" : ` (lowest ${min.toFixed(2)})`;
-      rows.push(`<div>Pressure: <b>${value.toFixed(2)} bar</b>${lowest}</div>`);
+      .map((band) => `<div><b>${shown.get(band.key)}</b></div>`);
+    const value = at(this._data.pressure, time)?.[1];
+    if (shown.has("pressure") && value !== null && value !== undefined) {
+      rows.push(`<div>${this._t.pressure}: <b>${decimals(value, 2, this._hass)} bar</b></div>`);
     }
     return rows;
-  }
-
-  _when(time) {
-    if (this._hours <= 168) return super._when(time);
-    return new Date(time).toLocaleString(this._hass.locale?.language, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      ...(this._hours <= 720 ? { hour: "2-digit", minute: "2-digit" } : {}),
-    });
   }
 
   // The arrow of the built-in graphs: the same entities in Home Assistant's history.
@@ -604,7 +538,7 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
     super._build();
     const link = document.createElement("button");
     link.className = "open";
-    link.title = "Open in history";
+    link.title = this._t.open_in_history;
     link.setAttribute("aria-label", link.title);
     link.innerHTML = `<ha-icon icon="mdi:chevron-right"></ha-icon>`;
     link.style.cssText = "border: none; padding: 0; line-height: 0;";
@@ -625,12 +559,13 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
   }
 }
 
+// [period, text key]
 const PERIODS = [
-  ["all", "All time"],
-  ["6m", "6 months"],
-  ["3m", "3 months"],
-  ["30d", "30 days"],
-  ["today", "Today"],
+  ["all", "all_time"],
+  ["6m", "months_6"],
+  ["3m", "months_3"],
+  ["30d", "days_30"],
+  ["today", "today"],
 ];
 
 const monthsAgo = (months) => {
@@ -672,6 +607,7 @@ class SunthalpyEfficiencyCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (!hasTexts(this, hass)) return;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     if (Date.now() - this._fetched > 5 * REFRESH_MS) this._fetch();
     this._render();
@@ -752,12 +688,15 @@ class SunthalpyEfficiencyCard extends HTMLElement {
         const used = values?.[row.used] ?? null;
         const result = ratio(delivered, used);
         const detail = !values
-          ? "Loading…"
+          ? this._t.loading
           : result === null
-            ? "Not used"
-            : `${delivered.toFixed(1)} kWh from ${used.toFixed(1)} kWh`;
+            ? this._t.not_used
+            : fill(this._t.delivered_from, {
+                delivered: decimals(delivered, 1, this._hass),
+                used: decimals(used, 1, this._hass),
+              });
         return `<div><div class="name"><i style="background:${row.color}"></i>${row.name}</div>
-          <div class="value">${result === null ? "–" : result.toFixed(1)}</div>
+          <div class="value">${result === null ? "–" : decimals(result, 1, this._hass)}</div>
           <small>${detail}</small></div>`;
       })
       .join("");
@@ -768,7 +707,7 @@ class SunthalpyEfficiencyCard extends HTMLElement {
         ha-card { padding: 16px; }
         .title { font-size: var(--ha-card-header-font-size, 20px); }
         .note, small, .subtitle { color: var(--secondary-text-color); font-size: 12px; }
-        .periods { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+        .periods { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
         button { font: inherit; font-size: 13px; color: var(--primary-text-color); background: none; cursor: pointer;
           border: 1px solid var(--divider-color); border-radius: 16px; padding: 4px 10px; }
         button[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color);
@@ -778,18 +717,18 @@ class SunthalpyEfficiencyCard extends HTMLElement {
         i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
         .value { font-size: 32px; line-height: 1.4; }
         .subtitle { margin: 16px 0 4px; }
-        svg { display: block; width: 100%; overflow: visible; }
+        svg { display: block; width: 100%; overflow: visible; direction: ltr; }
         svg text { fill: var(--secondary-text-color); font-size: 11px; }
       </style>
       <ha-card>
         <div class="title">${this._config.title}</div>
-        <div class="note">kWh delivered for each kWh of electricity</div>
+        <div class="note">${this._t.efficiency_note}</div>
         <div class="periods">${PERIODS.map(
-          ([period, label]) =>
-            `<button data-period="${period}" aria-pressed="${period === this._period}">${label}</button>`,
+          ([period, key]) =>
+            `<button data-period="${period}" aria-pressed="${period === this._period}">${this._t[key]}</button>`,
         ).join("")}</div>
         <div class="values">${tiles}</div>
-        ${this._error ? `<div class="note">Statistics are not available: ${this._error}</div>` : this._trend(width)}
+        ${this._error ? `<div class="note">${fill(this._t.statistics_error, { error: this._error })}</div>` : this._trend(width)}
       </ha-card>`;
 
     for (const button of this.shadowRoot.querySelectorAll("button")) {
@@ -845,12 +784,12 @@ class SunthalpyEfficiencyCard extends HTMLElement {
         }
         path += `${drawing ? "L" : "M"}${x(i)} ${y(v)}`;
         drawing = true;
-        svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${line.color}"><title>${line.name}, ${label(months[i])}: ${v.toFixed(1)}</title></circle>`;
+        svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${line.color}"><title>${line.name}, ${label(months[i])}: ${decimals(v, 1, this._hass)}</title></circle>`;
       });
       svg += `<path d="${path}" fill="none" stroke-width="2" style="stroke:${line.color}"/>`;
     }
-    return `<div class="subtitle">By month</div>
-      <svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="Efficiency by month">${svg}</svg>`;
+    return `<div class="subtitle">${this._t.by_month}</div>
+      <svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="${this._t.efficiency_by_month}">${svg}</svg>`;
   }
 
   getCardSize() {

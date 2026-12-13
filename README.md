@@ -7,7 +7,15 @@ ready-made dashboard.
 > Not developed or supported by Sunthalpy Engineering, S.L. Provided as is; use
 > it at your own risk.
 
+<p align="center">
+  <img src="screenshots/01-dashboard_main.png" alt="Dashboard overview: current state, controls, room conditions and history graph" width="49%">
+  <img src="screenshots/02-dashboard_energy.png" alt="Dashboard energy view: today, average efficiency and energy per day and month" width="49%">
+</p>
+
 Requires Home Assistant 2026.11 or newer.
+
+Available in English, Arabic, Catalan, Chinese (Simplified), French, German,
+Hindi, Japanese, Russian and Spanish.
 
 ## Install
 
@@ -41,6 +49,17 @@ strategy:
 
 The **?** button hides the explanations.
 
+## Language
+
+The graphs of this integration use a 24-hour clock. Built-in Home Assistant
+graphs use the *Time format* of your user profile.
+
+The dashboard follows the language of your user profile. Entity names, and the
+*Average of all* option of the sensor selectors, follow the language of the
+Home Assistant server. Entity IDs that already exist do not change. A new
+installation in another language may get translated entity IDs: check them
+before copying the examples below.
+
 ## Your own sensors
 
 Press **Configure** on the integration to add indoor and outdoor temperature and
@@ -64,8 +83,8 @@ input, and trigger it on changes of the input too.
 
 ## Low circuit pressure
 
-The Details view draws the pressure over what the heat pump was doing, from 1 day
-to 1 year. Beyond 1 week it uses long-term statistics, which are never purged.
+The Details view draws the pressure over what the heat pump was doing, from 8
+hours to 1 week.
 
 `binary_sensor.sunthalpy_low_circuit_pressure` turns on below 1.0 bar and off
 again from 1.05 bar. To be notified:

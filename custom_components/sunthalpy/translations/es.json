@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introduce las credenciales de tu cuenta de Sunthalpy.",
+        "data": {
+          "username": "Correo electrónico",
+          "password": "Contraseña"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Vuelve a iniciar sesión",
+        "description": "Introduce la contraseña actual de {email}.",
+        "data": {
+          "password": "Contraseña"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar contraseña",
+        "description": "Introduce la contraseña actual de {email}.",
+        "data": {
+          "password": "Contraseña"
+        }
+      }
+    },
+    "error": {
+      "auth": "El correo o la contraseña no son correctos.",
+      "connection": "No se puede conectar con el servidor de Sunthalpy."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada.",
+      "reauth_successful": "Sesión iniciada de nuevo.",
+      "reconfigure_successful": "Contraseña actualizada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensores y actualizaciones",
+        "description": "Añade tus propios sensores. Después elige en el panel cuál se muestra, o la media de todos.",
+        "data": {
+          "extra_indoor_temperature": "Sensores adicionales de temperatura interior",
+          "extra_indoor_humidity": "Sensores adicionales de humedad interior",
+          "extra_outdoor_temperature": "Sensores adicionales de temperatura exterior",
+          "extra_outdoor_humidity": "Sensores de humedad exterior",
+          "scan_interval": "Intervalo de actualización"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "La bomba de calor no tiene sensor propio de humedad exterior."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy no ha aceptado el cambio. Inténtalo de nuevo en un momento."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarma"
+      },
+      "running": {
+        "name": "Funcionando"
+      },
+      "low_circuit_pressure": {
+        "name": "Presión del circuito baja"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "Temperatura mínima"
+      },
+      "temperature_max": {
+        "name": "Temperatura máxima"
+      },
+      "temperature_max_input": {
+        "name": "Temperatura máxima deseada"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Fuente de temperatura interior"
+      },
+      "indoor_humidity_source": {
+        "name": "Fuente de humedad interior"
+      },
+      "outdoor_temperature_source": {
+        "name": "Fuente de temperatura exterior"
+      },
+      "outdoor_humidity_source": {
+        "name": "Fuente de humedad exterior"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Temperatura interior"
+      },
+      "indoor_humidity": {
+        "name": "Humedad interior"
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "indoor_supply_temperature": {
+        "name": "Temperatura de impulsión interior"
+      },
+      "indoor_return_temperature": {
+        "name": "Temperatura de retorno interior"
+      },
+      "outdoor_supply_temperature": {
+        "name": "Temperatura de impulsión exterior"
+      },
+      "outdoor_return_temperature": {
+        "name": "Temperatura de retorno exterior"
+      },
+      "dhw_temperature": {
+        "name": "Temperatura ACS"
+      },
+      "circuit_pressure": {
+        "name": "Presión del circuito"
+      },
+      "power_heating": {
+        "name": "Potencia de calefacción"
+      },
+      "power_cooling": {
+        "name": "Potencia de refrigeración"
+      },
+      "power_electric": {
+        "name": "Potencia eléctrica"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "Consigna ACS"
+      },
+      "setpoint_heating": {
+        "name": "Consigna de calefacción"
+      },
+      "setpoint_cooling": {
+        "name": "Consigna de refrigeración"
+      },
+      "compressor_rpm": {
+        "name": "RPM del compresor"
+      },
+      "indoor_dew_point": {
+        "name": "Punto de rocío interior"
+      },
+      "indoor_absolute_humidity": {
+        "name": "Humedad absoluta interior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humedad absoluta exterior"
+      },
+      "selected_indoor_temperature": {
+        "name": "Temperatura interior seleccionada"
+      },
+      "selected_indoor_humidity": {
+        "name": "Humedad interior seleccionada"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Temperatura exterior seleccionada"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Humedad exterior seleccionada"
+      },
+      "aerothermal_state": {
+        "name": "Estado de la aerotermia",
+        "state": {
+          "idle": "En reposo",
+          "cooling": "Refrigeración",
+          "heating": "Calefacción",
+          "acs": "Agua caliente",
+          "acs_heating_waiting": "Agua caliente, calefacción en espera",
+          "acs_cooling_waiting": "Agua caliente, refrigeración en espera",
+          "unknown": "Desconocido"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "Energía térmica para calefacción"
+      },
+      "thermal_heat_acs_total": {
+        "name": "Energía térmica para ACS"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "Energía térmica para refrigeración"
+      },
+      "electric_total_total": {
+        "name": "Energía eléctrica"
+      },
+      "electric_heating_total": {
+        "name": "Energía eléctrica para calefacción"
+      },
+      "electric_cooling_total": {
+        "name": "Energía eléctrica para refrigeración"
+      },
+      "electric_acs_total": {
+        "name": "Energía eléctrica para ACS"
+      },
+      "runtime_total": {
+        "name": "Tiempo de funcionamiento"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "Modo invierno"
+      },
+      "at_home": {
+        "name": "En casa"
+      },
+      "show_explanations": {
+        "name": "Mostrar explicaciones"
+      }
+    }
+  }
+}

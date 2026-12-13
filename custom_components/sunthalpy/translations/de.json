@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gib die Zugangsdaten deines Sunthalpy-Kontos ein.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Gib das aktuelle Passwort von {email} ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Passwort ändern",
+        "description": "Gib das aktuelle Passwort von {email} ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "auth": "E-Mail oder Passwort ist falsch.",
+      "connection": "Der Sunthalpy-Server ist nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneut angemeldet.",
+      "reconfigure_successful": "Passwort aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensoren und Aktualisierung",
+        "description": "Füge eigene Sensoren hinzu. Im Dashboard wählst du dann, welcher angezeigt wird, oder den Mittelwert aller.",
+        "data": {
+          "extra_indoor_temperature": "Zusätzliche Innentemperatursensoren",
+          "extra_indoor_humidity": "Zusätzliche Innenfeuchtesensoren",
+          "extra_outdoor_temperature": "Zusätzliche Außentemperatursensoren",
+          "extra_outdoor_humidity": "Außenfeuchtesensoren",
+          "scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "extra_outdoor_humidity": "Die Wärmepumpe hat keinen eigenen Außenfeuchtesensor."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Sunthalpy hat die Änderung nicht übernommen. Versuche es gleich noch einmal."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarm"
+      },
+      "running": {
+        "name": "In Betrieb"
+      },
+      "low_circuit_pressure": {
+        "name": "Niedriger Kreislaufdruck"
+      }
+    },
+    "number": {
+      "temperature_min": {
+        "name": "Mindesttemperatur"
+      },
+      "temperature_max": {
+        "name": "Höchsttemperatur"
+      },
+      "temperature_max_input": {
+        "name": "Gewünschte Höchsttemperatur"
+      }
+    },
+    "select": {
+      "indoor_temperature_source": {
+        "name": "Quelle der Innentemperatur"
+      },
+      "indoor_humidity_source": {
+        "name": "Quelle der Innenfeuchte"
+      },
+      "outdoor_temperature_source": {
+        "name": "Quelle der Außentemperatur"
+      },
+      "outdoor_humidity_source": {
+        "name": "Quelle der Außenfeuchte"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Innentemperatur"
+      },
+      "indoor_humidity": {
+        "name": "Innenfeuchte"
+      },
+      "outdoor_temperature": {
+        "name": "Außentemperatur"
+      },
+      "indoor_supply_temperature": {
+        "name": "Vorlauftemperatur innen"
+      },
+      "indoor_return_temperature": {
+        "name": "Rücklauftemperatur innen"
+      },
+      "outdoor_supply_temperature": {
+        "name": "Vorlauftemperatur außen"
+      },
+      "outdoor_return_temperature": {
+        "name": "Rücklauftemperatur außen"
+      },
+      "dhw_temperature": {
+        "name": "Warmwassertemperatur"
+      },
+      "circuit_pressure": {
+        "name": "Kreislaufdruck"
+      },
+      "power_heating": {
+        "name": "Heizleistung"
+      },
+      "power_cooling": {
+        "name": "Kühlleistung"
+      },
+      "power_electric": {
+        "name": "Elektrische Leistung"
+      },
+      "cop": {
+        "name": "COP"
+      },
+      "eer": {
+        "name": "EER"
+      },
+      "setpoint_dhw": {
+        "name": "Warmwasser-Sollwert"
+      },
+      "setpoint_heating": {
+        "name": "Heizungs-Sollwert"
+      },
+      "setpoint_cooling": {
+        "name": "Kühl-Sollwert"
+      },
+      "compressor_rpm": {
+        "name": "Verdichterdrehzahl"
+      },
+      "indoor_dew_point": {
+        "name": "Taupunkt innen"
+      },
+      "indoor_absolute_humidity": {
+        "name": "Absolute Feuchte innen"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolute Feuchte außen"
+      },
+      "selected_indoor_temperature": {
+        "name": "Ausgewählte Innentemperatur"
+      },
+      "selected_indoor_humidity": {
+        "name": "Ausgewählte Innenfeuchte"
+      },
+      "selected_outdoor_temperature": {
+        "name": "Ausgewählte Außentemperatur"
+      },
+      "selected_outdoor_humidity": {
+        "name": "Ausgewählte Außenfeuchte"
+      },
+      "aerothermal_state": {
+        "name": "Wärmepumpenstatus",
+        "state": {
+          "idle": "Leerlauf",
+          "cooling": "Kühlen",
+          "heating": "Heizen",
+          "acs": "Warmwasser",
+          "acs_heating_waiting": "Warmwasser, Heizung wartet",
+          "acs_cooling_waiting": "Warmwasser, Kühlung wartet",
+          "unknown": "Unbekannt"
+        }
+      },
+      "thermal_heat_heating_mode_total": {
+        "name": "Wärmeenergie zum Heizen"
+      },
+      "thermal_heat_acs_total": {
+        "name": "Wärmeenergie für Warmwasser"
+      },
+      "thermal_cool_cooling_mode_total": {
+        "name": "Wärmeenergie zum Kühlen"
+      },
+      "electric_total_total": {
+        "name": "Elektrische Energie"
+      },
+      "electric_heating_total": {
+        "name": "Stromverbrauch Heizen"
+      },
+      "electric_cooling_total": {
+        "name": "Stromverbrauch Kühlen"
+      },
+      "electric_acs_total": {
+        "name": "Stromverbrauch Warmwasser"
+      },
+      "runtime_total": {
+        "name": "Laufzeit"
+      }
+    },
+    "switch": {
+      "winter_mode": {
+        "name": "Winterbetrieb"
+      },
+      "at_home": {
+        "name": "Zu Hause"
+      },
+      "show_explanations": {
+        "name": "Erklärungen anzeigen"
+      }
+    }
+  }
+}
