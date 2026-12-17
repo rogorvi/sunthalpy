@@ -301,17 +301,19 @@ class SunthalpyHistoryCard extends HTMLElement {
         .filter((v) => v !== null);
       return values.length ? [Math.min(...values), Math.max(...values)] : fallback;
     };
-    const [tLow, tHigh] = limits("t", [10, 30]);
-    const step = Math.max(1, Math.ceil((tHigh - tLow + 2) / 4));
-    const tMin = Math.floor((tLow - 1) / step) * step;
+    // Just wider than the values, so the lines use the whole height.
+    const fit = (axis, fallback, smallest, max = Infinity, min = -Infinity) => {
+      const [low, high] = limits(axis, fallback);
+      const pad = Math.max(smallest, (high - low) * 0.08);
+      return [Math.max(low - pad, min), Math.min(high + pad, max)];
+    };
     // Headroom keeps the efficiency areas below the temperature lines.
     const eMax = Math.max(8, Math.ceil((limits("e", [0, 4])[1] * 1.6) / 4) * 4);
     const scales = {
-      t: [tMin, tMin + 4 * step],
-      h: [0, 100],
+      t: fit("t", [10, 30], 0.5),
+      h: fit("h", [30, 70], 2, 100, 0),
       e: [0, eMax],
     };
-    while (scales.t[1] < tHigh) scales.t[1] += step;
     const y = (axis) => (value) => {
       const [low, high] = scales[axis];
       return bottom - ((value - low) / (high - low)) * (bottom - top);
@@ -322,8 +324,8 @@ class SunthalpyHistoryCard extends HTMLElement {
       const py = bottom - (i / 4) * (bottom - top);
       const value = (axis) => scales[axis][0] + (i / 4) * (scales[axis][1] - scales[axis][0]);
       svg += `<line class="grid" x1="${left}" x2="${width - right}" y1="${py}" y2="${py}"/>
-        <text x="${left - 5}" y="${py + 4}" text-anchor="end">${+value("t").toFixed(1)}</text>
-        <text x="${width}" y="${py + 4}" text-anchor="end">${value("h")}</text>`;
+        <text x="${left - 5}" y="${py + 4}" text-anchor="end">${value("t").toFixed(1)}</text>
+        <text x="${width}" y="${py + 4}" text-anchor="end">${Math.round(value("h"))}</text>`;
     }
     svg += `<text x="${left - 5}" y="6" text-anchor="end">°C</text>
       <text x="${width}" y="6" text-anchor="end">%</text>`;
@@ -489,10 +491,12 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
     const visible = new Set(shown.map((s) => s.key));
     const limit = this._config.limit ?? 1;
     const values = data.pressure.map(([, value]) => value).filter((v) => v !== null);
-    const low = Math.floor((Math.min(limit, ...values) - 0.2) * 2) / 2;
-    let high = Math.ceil((Math.max(limit + 0.8, ...values) + 0.2) * 2) / 2;
-    const step = Math.ceil((high - low) / 2) / 2; // whole half bars
-    high = low + 4 * step;
+    // The values plus or minus 0.1 bar.
+    const low = (values.length ? Math.min(...values) : limit) - 0.1;
+    const high = (values.length ? Math.max(...values) : limit) + 0.1;
+    // Ticks on multiples of 0.1 bar, at most about 5 of them.
+    const step = [0.1, 0.2, 0.5, 1].find((candidate) => (high - low) / candidate <= 5) ?? 1;
+    const first = Math.ceil(Math.round(low * 100) / 100 / step - 1e-9);
     const y = (value) => bottom - ((value - low) / (high - low)) * (bottom - top);
 
     let svg = "";
@@ -504,14 +508,17 @@ class SunthalpyPressureCard extends SunthalpyHistoryCard {
         width="${Math.max(x(Math.min(band.to, end)) - from, 0.5).toFixed(1)}" height="${bottom - top}"
         style="fill:${color}" fill-opacity="${dark ? 0.55 : 0.4}"/>`;
     }
-    for (let i = 0; i <= 4; i++) {
-      const value = low + i * step;
+    for (let i = first; i * step <= high + 1e-9; i++) {
+      const value = Math.round(i * step * 10) / 10;
       svg += `<line class="grid" x1="${left}" x2="${width - right}" y1="${y(value)}" y2="${y(value)}"/>
         <text x="${left - 5}" y="${y(value) + 4}" text-anchor="end">${value.toFixed(1)}</text>`;
     }
-    svg += `<text x="${left - 5}" y="6" text-anchor="end">bar</text>
-      <line x1="${left}" x2="${width - right}" y1="${y(limit)}" y2="${y(limit)}" stroke-width="1.5"
+    // The limit is only drawn when the pressure comes near it.
+    svg += `<text x="${left - 5}" y="6" text-anchor="end">bar</text>`;
+    if (limit >= low && limit <= high) {
+      svg += `<line x1="${left}" x2="${width - right}" y1="${y(limit)}" y2="${y(limit)}" stroke-width="1.5"
         stroke-dasharray="6 4" style="stroke:var(--error-color, #db4437)"/>`;
+    }
 
     if (visible.has("pressure")) {
       const color = PRESSURE_SERIES.find((s) => s.key === "pressure").color[dark];
